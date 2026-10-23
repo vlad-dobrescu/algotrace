@@ -488,18 +488,23 @@ function BitsPanel({ p, duration }: { p: BitsPanelScene; duration: number }) {
           <span className="bits-dec">{p.value}</span>
           <span className="muted">=</span>
           <div className="bit-row">
-            {p.bits.map((b) => (
-              <motion.span
-                key={b.i}
-                className={`bit bit-${b.b} ${b.changed ? 'is-changed' : ''} ${b.i % 4 === 0 && b.i ? 'bit-gap' : ''}`}
-                initial={false}
-                animate={{ scale: b.changed ? [1.25, 1] : 1 }}
-                transition={tween(duration)}
-                title={`bit ${b.i} (2^${b.i} = ${2 ** b.i})`}
-              >
-                {b.b}
-                <i>{b.i}</i>
-              </motion.span>
+            {/* one group per byte: a 32-bit value wraps between bytes instead of overflowing */}
+            {[...new Set(p.bits.map((b) => Math.floor(b.i / 8)))].map((byte) => (
+              <span key={byte} className="bit-byte">
+                {p.bits.filter((b) => Math.floor(b.i / 8) === byte).map((b) => (
+                  <motion.span
+                    key={b.i}
+                    className={`bit bit-${b.b} ${b.changed ? 'is-changed' : ''} ${b.i % 4 === 0 && b.i ? 'bit-gap' : ''}`}
+                    initial={false}
+                    animate={{ scale: b.changed ? [1.25, 1] : 1 }}
+                    transition={tween(duration)}
+                    title={`bit ${b.i} (2^${b.i} = ${2 ** b.i})`}
+                  >
+                    {b.b}
+                    <i>{b.i}</i>
+                  </motion.span>
+                ))}
+              </span>
             ))}
           </div>
         </div>

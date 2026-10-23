@@ -15,6 +15,7 @@ import { Zoomable } from './Zoomable.tsx';
 // green = returned, purple = a variable). The ? overlay explains them once.
 
 const GAP = 12;
+const MIN_ROOM = 120; // the least height a structure's box gets
 
 function ViewBody({ v, duration }: { v: ViewScene; duration: number }) {
   switch (v.kind) {
@@ -98,11 +99,25 @@ export function Canvas({ scene, duration }: { scene: Scene; duration: number }) 
   const panelsH = Math.min(cap, Math.max(floor, panelsSize.height));
   // The height the structures can share: all of it beside the panels, what the panels leave below them.
   const total = Math.max(0, (side ? H : H - panelsH - GAP) - titles - gaps);
-  // Several structures split it by how tall each one is, so they end up at about the same scale.
-  const sumH = views.reduce((s, v) => s + Math.max(1, v.height), 0) || 1;
-  const roomOf = (v: ViewScene) => (views.length > 1 ? (total * Math.max(1, v.height)) / sumH : total);
+  // Several structures split it by how tall each one is, so they end up at about the same scale;
+  // one that would get less than MIN_ROOM gets MIN_ROOM, taken from the others (so the sum fits).
+  const rooms = new Map<string, number>();
+  if (views.length > 1) {
+    let floored = new Set<string>();
+    for (let pass = 0; pass < views.length; pass++) {
+      const rest = views.filter((v) => !floored.has(v.key));
+      const left = total - floored.size * MIN_ROOM;
+      const sumH = rest.reduce((s, v) => s + Math.max(1, v.height), 0) || 1;
+      for (const v of rest) rooms.set(v.key, (left * Math.max(1, v.height)) / sumH);
+      const low = rest.filter((v) => rooms.get(v.key)! < MIN_ROOM);
+      if (!low.length) break;
+      floored = new Set([...floored, ...low.map((v) => v.key)]);
+      for (const v of low) rooms.set(v.key, MIN_ROOM);
+    }
+  }
+  const roomOf = (v: ViewScene) => (views.length > 1 ? rooms.get(v.key)! : total);
   // A drawing bigger than its room keeps a readable scale and follows the running code (Zoomable).
-  const maxOf = (v: ViewScene) => Math.max(120, roomOf(v));
+  const maxOf = (v: ViewScene) => Math.max(MIN_ROOM, roomOf(v));
   // Two panels with one name (a variable in two calls) say which call; otherwise the scope is noise.
   const labels = scene.panels.map((p) => p.label);
   const shared = new Set(labels.filter((l, i) => labels.indexOf(l) !== i));

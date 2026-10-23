@@ -2606,6 +2606,12 @@ kbd {
 }
 .bit-row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 18px 4px; /* room for the index under each bit */
+  min-width: 0;
+}
+.bit-byte {
+  display: flex;
   gap: 2px;
 }
 .bit {
@@ -2734,8 +2740,9 @@ body:has(.splitter-row.is-active) {
 }
 .frame {
   display: flex;
+  flex-wrap: wrap; /* in a narrow stack the variables drop under the name instead of overflowing */
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
   min-height: 44px;
   padding: 5px 12px;
   border-radius: 10px;
@@ -2762,8 +2769,12 @@ body:has(.splitter-row.is-active) {
   border-color: var(--accent);
 }
 .frame-fn {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-width: 92px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 0;
   background: none;
   font: 500 14px/20px var(--mono);
@@ -2773,8 +2784,9 @@ body:has(.splitter-row.is-active) {
   color: var(--muted);
 }
 .frame-vars {
-  flex: 1;
+  flex: 1 1 160px;
   min-width: 0;
+  padding: 0 4px; /* room for the highlight's negative margin */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2795,6 +2807,7 @@ body:has(.splitter-row.is-active) {
   color: var(--muted);
 }
 .var-v {
+  min-width: 0;
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
