@@ -1,0 +1,58 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 78,
+  slug: 'subsets',
+  title: 'Subsets',
+  difficulty: 'Medium',
+  category: 'Backtracking',
+  driver: 'result = Solution().subsets(nums)',
+  inputs: [{ name: 'nums', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { nums: '[1,2,3]' }, expected: '[[1,2,3],[1,2],[1,3],[1],[2,3],[2],[3],[]]' },
+    { label: 'Example 2', args: { nums: '[0]' }, expected: '[[0],[]]' },
+  ],
+  explain: {
+    summary: 'Return every subset (the *power set*) of `nums`, whose elements are distinct. Any order is accepted.',
+    steps: [
+      '**One yes/no decision per element.** A subset is fixed by choosing, for each element, whether it is in or out. n elements give 2ⁿ subsets.',
+      '**Decide in order with recursion.** `dfs(i)` decides element i. The choices so far are in `subset`.',
+      '**Include, recurse, undo, exclude, recurse.** Append `nums[i]` and explore all choices for the rest; then `pop` it (backtrack) and explore the rest without it.',
+      '**All decided** (`i == len(nums)`): record a *copy* of `subset`. Appending `subset` itself would store a reference to the one list that keeps changing.',
+    ],
+    example: 'For `[1,2,3]` the recursion tree has 8 leaves. The leftmost path takes 1, 2, 3 → `[1,2,3]`; the rightmost skips all three → `[]`.',
+    time: 'O(n·2ⁿ): 2ⁿ leaves, and copying a subset costs up to n.',
+    space: 'O(n) for the recursion and `subset`, besides the output.',
+    watch: ['Left branches include nums[i], right branches skip it.'],
+  },
+  patterns: ['Backtracking', 'Recursion'],
+  hints: [
+    'How many subsets are there, and how would you describe one subset?',
+    'For each element: in or out. That is a binary decision tree.',
+    'Recurse on index i: add nums[i] and recurse, then remove it and recurse again. Copy the subset at the leaves.',
+  ],
+  interview: {
+    clarify: ['Are elements distinct? (yes; Subsets II handles duplicates)', 'Any output order? (yes)'],
+    edgeCases: ['One element', 'Negative numbers (irrelevant to the logic)'],
+    bruteForce: 'Bitmasks: each number 0..2ⁿ − 1 picks a subset by its bits. Also O(n·2ⁿ).',
+    optimize: 'Every subset must be output, so O(n·2ⁿ) is optimal; backtracking just builds them with O(n) extra space.',
+    followUps: ['Subsets II (90): with duplicates.', 'Iterative: start with [[]] and, for each number, add it to every existing subset.'],
+  },
+  complexity: { time: 'O(n·2ⁿ)', space: 'O(n)' },
+  scale: { sizes: [2, 4, 6, 8, 10], inputs: { n: (n) => ({ nums: JSON.stringify(Array.from({ length: n }, (_, i) => i)) }) }, note: 'Doubling with each extra element.' },
+  view: { callLabel: { dfs: '{subset}' } },
+  notes: [
+    { match: 'res = []', text: 'Every subset found.' },
+    { match: 'subset = []', text: 'The elements chosen on the current path.' },
+    { match: 'def dfs(i)', text: 'dfs(i) decides elements i, i + 1, ... given the choices so far.' },
+    { match: 'if i >= len(nums)', text: 'Has every element been decided?' },
+    { match: 'res.append(subset.copy())', text: 'Record a copy (the list keeps changing afterwards).' },
+    { match: 'return', text: 'This leaf is done.', exact: true },
+    { match: 'subset.append(nums[i])', text: 'Choice 1: include nums[i].' },
+    { match: 'dfs(i + 1)', text: 'Decide the remaining elements.' },
+    { match: 'subset.pop()', text: 'Choice 2: undo the inclusion (backtrack) and skip nums[i].' },
+    { match: 'dfs(0)', text: 'Start with the first element.' },
+    { match: 'return res', text: 'All 2ⁿ subsets.' },
+  ],
+} satisfies ProblemConfig;

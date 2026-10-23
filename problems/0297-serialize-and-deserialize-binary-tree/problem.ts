@@ -1,0 +1,70 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 297,
+  slug: 'serialize-and-deserialize-binary-tree',
+  title: 'Serialize and Deserialize Binary Tree',
+  difficulty: 'Hard',
+  category: 'Trees',
+  driver: 'codec = Codec()\ndata = codec.serialize(root)\nresult = codec.deserialize(data)',
+  inputs: [{ name: 'root', kind: 'tree' }],
+  output: 'tree',
+  examples: [
+    { label: 'Example 1', args: { root: '[1,2,3,null,null,4,5]' }, expected: '[1,2,3,null,null,4,5]' },
+    { label: 'Small', args: { root: '[1,null,2]' }, expected: '[1,null,2]' },
+    { label: 'Example 2', args: { root: '[]' }, expected: '[]' },
+  ],
+  explain: {
+    summary: 'Design `serialize` (tree → string) and `deserialize` (string → the same tree). The driver runs `deserialize(serialize(root))` and checks that the tree came back unchanged.',
+    steps: [
+      "**Serialize** with a pre-order DFS: write the node's value, then serialize its left subtree, then its right subtree. Write `N` for every empty child. These markers record the exact shape, so one traversal is enough to rebuild the tree.",
+      'Join the tokens with commas: `[1,2,3,null,null,4,5]` becomes `1,2,N,N,3,4,N,N,5,N,N`.',
+      '**Deserialize** reads the tokens back in the same pre-order. `self.i` is the position of the next unread token, shared by all the recursive calls.',
+      'In each call: if the token is `N`, consume it and return `None`. Otherwise create the node and consume its token, then build its left subtree (which consumes exactly that subtree\'s tokens), then its right subtree.',
+      'Both functions use the same order (node, left, right), so every token is read back exactly where it was written.',
+    ],
+    time: 'O(n) for each direction: one token per node and per empty child.',
+    space: 'O(n) for the string and token list, plus O(h) for the recursion.',
+    watch: [
+      '`res` grows by one token per `dfs` call during serialize, including an `N` for every empty slot.',
+      'During deserialize, the `i` marker under `vals` is `self.i`: the next token to read.',
+    ],
+  },
+  patterns: ['DFS', 'Pre-order', 'Design'],
+  hints: [
+    'Pre-order with a marker for every empty child (like "N") describes a tree uniquely.',
+    'serialize: dfs appends the value, then the left subtree, then the right subtree. Join the tokens with commas.',
+    'deserialize: read the tokens in the same order with a shared index. "N" means None; otherwise create the node, then build its left and right subtrees recursively.',
+  ],
+  interview: {
+    clarify: ['Any format is fine as long as deserialize(serialize(t)) gives back t?', 'Can values be negative or have several digits? (Yes: use a separator.)', 'Empty tree?'],
+    edgeCases: ['Empty tree', 'Negative and multi-digit values', 'Path-shaped tree (deep recursion)'],
+    bruteForce: 'LeetCode-style level order with nulls also works, with BFS in both directions. More bookkeeping, same O(n).',
+    optimize: 'Pre-order with null markers gives the simplest pair of recursive functions: O(n) each way. An iterator (`next(it)`) can replace the shared index.',
+    followUps: ['Serialize a BST more compactly (449): pre-order without null markers is enough.', 'Serialize an N-ary tree.'],
+  },
+  complexity: { time: 'O(n)', space: 'O(n)' },
+  scale: { inputs: { balanced: (n) => ({ root: gen.tree.complete(n) }), path: (n) => ({ root: gen.tree.skewed(n) }) } },
+  notes: [
+    { match: 'res = []', text: 'Tokens collected in pre-order.' },
+    { match: 'if not node', text: 'Empty child?' },
+    { match: 'res.append("N")', text: 'Record the empty slot. This is what preserves the shape.' },
+    { match: 'res.append(str(node.val))', text: 'Pre-order: write the node before its children.' },
+    { match: 'dfs(node.left)', text: 'Then the whole left subtree...' },
+    { match: 'dfs(node.right)', text: '...then the whole right subtree.' },
+    { match: 'return ",".join(res)', text: 'Glue the tokens into one string.' },
+    { match: 'vals = data.split', text: 'Split the string back into tokens.' },
+    { match: 'self.i = 0', text: '`self.i` points at the next token to read. All calls share it.' },
+    { match: 'if vals[self.i] == "N"', text: 'Is the next token an empty marker?' },
+    { match: 'self.i += 1', text: 'Consume this token.' },
+    { match: 'node = TreeNode(int(vals[self.i]))', text: 'A real value: create its node.' },
+    { match: 'node.left = dfs()', text: 'The tokens that follow describe the left subtree.' },
+    { match: 'node.right = dfs()', text: 'Then the right subtree.' },
+    { match: 'return dfs()', text: 'Build the tree starting from token 0.' },
+  ],
+  view: {
+    badges: false,
+    arrays: { vals: { pointers: [{ label: 'i', expr: 'self.i' }] } },
+  },
+} satisfies ProblemConfig;

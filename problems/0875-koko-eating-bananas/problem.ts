@@ -1,0 +1,60 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 875,
+  slug: 'koko-eating-bananas',
+  title: 'Koko Eating Bananas',
+  difficulty: 'Medium',
+  category: 'Binary Search',
+  driver: 'result = Solution().minEatingSpeed(piles, h)',
+  inputs: [{ name: 'piles', kind: 'value' }, { name: 'h', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { piles: '[3,6,7,11]', h: '8' }, expected: '4' },
+    { label: 'Example 2', args: { piles: '[30,11,23,4,20]', h: '5' }, expected: '30' },
+    { label: 'Example 3', args: { piles: '[30,11,23,4,20]', h: '6' }, expected: '23' },
+  ],
+  explain: {
+    summary: 'Koko eats bananas at `k` per hour, from one pile at a time; if a pile has fewer than k left she finishes it and waits for the next hour. Return the smallest `k` that lets her finish all `piles` within `h` hours.',
+    steps: [
+      '**Hours for a speed.** A pile of `p` bananas takes ⌈p / k⌉ hours (rounded up, since a partial hour is a whole hour). `math.ceil` rounds up.',
+      '**Faster is never worse.** If speed k finishes in time, so does every speed above k. The answers form "no, no, ..., no, yes, yes, ...": a sorted yes/no sequence, so binary search can find the first yes. This is *binary search on the answer*.',
+      '**The range of speeds** is 1 to `max(piles)`: at the largest pile size every pile takes one hour, and going faster cannot help.',
+      '**Test the middle speed.** If it finishes in time, record it and look for something slower (`r = k - 1`); otherwise go faster (`l = k + 1`).',
+    ],
+    example: 'piles `[3,6,7,11]`, h = 8: speeds 1..11. k = 6: 1+1+2+2 = 6 h ≤ 8, res = 6, r = 5. k = 3: 1+2+3+4 = 10 h > 8, l = 4. k = 4: 1+2+2+3 = 8 h, res = 4, r = 3. Done: 4.',
+    time: 'O(n log m): log m speeds tested (m = max(piles)), each costing a pass over n piles.',
+    space: 'O(1).',
+    watch: ['`l` and `r` are speeds, not indices: the search is over the answer.'],
+  },
+  patterns: ['Binary search on the answer'],
+  hints: [
+    'Given a speed k, can you compute how many hours Koko needs?',
+    'Sum ⌈p / k⌉ over the piles. How does that change as k grows?',
+    'It never increases. So the valid speeds are all speeds from some minimum upwards: binary search for it between 1 and max(piles).',
+  ],
+  interview: {
+    clarify: ['Is h ≥ the number of piles? (yes, so max(piles) always works)', 'Can she eat from two piles in one hour? (no)'],
+    edgeCases: ['h equals the number of piles (answer is max(piles))', 'Very large h (answer 1)', 'One pile'],
+    bruteForce: 'Try k = 1, 2, 3, ... until one finishes in time: O(n·m).',
+    optimize: 'Feasibility is monotonic in k, so binary search over k: O(n log m).',
+    followUps: ['Capacity To Ship Packages Within D Days (1011) and Split Array Largest Sum (410): the same pattern.'],
+  },
+  complexity: { time: 'O(n log m)', space: 'O(1)' },
+  scale: { inputs: { random: (n, r) => ({ piles: gen.ints(n, r, 1, 1000), h: String(2 * n) }) } },
+  notes: [
+    { match: 'l, r = 1, max(piles)', text: 'Candidate speeds: 1 up to the biggest pile (which always works).' },
+    { match: 'res = r', text: 'The slowest speed known to work so far.' },
+    { match: 'while l <= r', text: 'While untested speeds remain.' },
+    { match: 'k = (l + r) // 2', text: 'Test the middle speed.' },
+    { match: 'totalTime = 0', text: 'Hours needed at speed k.' },
+    { match: 'for p in piles', text: 'Each pile...' },
+    { match: 'totalTime += math.ceil', text: '...takes ⌈p / k⌉ hours (a partial hour counts as a full one).' },
+    { match: 'if totalTime <= h', text: 'Does speed k finish in time?' },
+    { match: 'res = k', text: 'Yes: remember it.' },
+    { match: 'r = k - 1', text: 'Try slower speeds.' },
+    { match: 'l = k + 1', text: 'Too slow: try faster speeds.' },
+    { match: 'return res', text: 'The minimum speed that works.' },
+  ],
+} satisfies ProblemConfig;

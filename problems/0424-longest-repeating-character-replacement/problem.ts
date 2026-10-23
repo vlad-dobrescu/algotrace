@@ -1,0 +1,60 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 424,
+  slug: 'longest-repeating-character-replacement',
+  title: 'Longest Repeating Character Replacement',
+  difficulty: 'Medium',
+  category: 'Sliding Window',
+  driver: 'result = Solution().characterReplacement(s, k)',
+  inputs: [{ name: 's', kind: 'value' }, { name: 'k', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { s: '"ABAB"', k: '2' }, expected: '4' },
+    { label: 'Example 2', args: { s: '"AABABBA"', k: '1' }, expected: '4' },
+  ],
+  explain: {
+    summary: 'You may change at most `k` characters of `s` (uppercase letters) into any other letter. Return the length of the longest substring that can be made of one repeated letter.',
+    steps: [
+      '**When is a window fixable?** Keep its most frequent letter and change the rest. The rest is `length - maxf`, where `maxf` is that letter\'s count. The window is valid when `length - maxf <= k`.',
+      '**Slide.** Add `s[r]` to `count`. While the window needs more than k changes, remove `s[l]` and advance `l`.',
+      '**`maxf` never decreases, and that is fine.** After shrinking, the true maximum count might be smaller than `maxf`. But the answer only improves when a window beats the best length so far, which requires some letter to reach a count above the old `maxf`. So an overestimate can never produce a wrong (too large) answer; it only stops the window from shrinking more than needed.',
+      '**Record the window length** after every step.',
+    ],
+    example: '`"AABABBA"`, k = 1: window "AABA" has maxf 3 (A) and 1 change: length 4. Adding B gives "AABAB": 5 − 3 = 2 > 1, so drop the leftmost A. "ABAB" is length 4 again. The answer stays 4.',
+    time: 'O(n): each index enters and leaves the window once; `count` has at most 26 keys (n = len(s)).',
+    space: 'O(1): at most 26 counts.',
+    watch: ['The window is valid while its length minus `maxf` is at most k.'],
+  },
+  patterns: ['Sliding window', 'Hash map'],
+  hints: [
+    'For a fixed substring, how many changes does it need to become one letter?',
+    'Its length minus the count of its most frequent letter.',
+    'Use a sliding window with letter counts; shrink from the left while length − maxCount > k.',
+    'You never need to decrease the max count when shrinking: only a larger max count can produce a longer answer.',
+  ],
+  interview: {
+    clarify: ['Only uppercase letters? (yes)', 'Can k be 0? (yes: the longest run of one letter)'],
+    edgeCases: ['k ≥ len(s) (the whole string)', 'One distinct letter', 'k = 0'],
+    bruteForce: 'Check every substring\'s counts: O(n²·26) or O(n²) with running counts.',
+    optimize: 'A window that is too long only has to shrink from the left, so a sliding window with counts is O(n) (O(26·n) if you recompute the max count each time).',
+    followUps: ['Max Consecutive Ones III (1004): the binary version.'],
+  },
+  complexity: { time: 'O(n)', space: 'O(1)' },
+  scale: { inputs: { random: (n, r) => ({ s: gen.string(n, r, 'ABC'), k: '2' }) } },
+  notes: [
+    { match: 'count = {}', text: 'Letter -> how many times it appears in the window.' },
+    { match: 'res = 0', text: 'The longest valid window so far.' },
+    { match: 'l = 0', text: 'Left end of the window.' },
+    { match: 'maxf = 0', text: 'Highest count of a single letter seen in a window.' },
+    { match: 'for r in range(len(s))', text: 'Extend the window by s[r].' },
+    { match: 'count[s[r]] = 1 +', text: 'Count the new letter.' },
+    { match: 'maxf = max(maxf, count[s[r]])', text: 'It may now be the most frequent letter.' },
+    { match: 'while (r - l + 1) - maxf > k', text: 'Does the window need more than k changes?' },
+    { match: 'count[s[l]] -= 1', text: 'Remove the leftmost letter from the counts...' },
+    { match: 'l += 1', text: '...and shrink the window.' },
+    { match: 'res = max(res, r - l + 1)', text: 'The window can be made of one letter: measure it.' },
+    { match: 'return res', text: 'Return the result.' },
+  ],
+} satisfies ProblemConfig;

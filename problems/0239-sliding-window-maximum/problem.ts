@@ -1,0 +1,63 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 239,
+  slug: 'sliding-window-maximum',
+  title: 'Sliding Window Maximum',
+  difficulty: 'Hard',
+  category: 'Sliding Window',
+  driver: 'result = Solution().maxSlidingWindow(nums, k)',
+  inputs: [{ name: 'nums', kind: 'value' }, { name: 'k', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { nums: '[1,3,-1,-3,5,3,6,7]', k: '3' }, expected: '[3,3,5,5,6,7]' },
+    { label: 'Example 2', args: { nums: '[1]', k: '1' }, expected: '[1]' },
+    { label: 'Falling', args: { nums: '[9,8,7,6,5,4]', k: '3' }, expected: '[9,8,7,6]' },
+  ],
+  explain: {
+    summary: 'A window of size `k` slides from the left of `nums` to the right, one position at a time. Return the maximum of each window.',
+    steps: [
+      '**A smaller element to the left of a bigger one is useless.** Once `nums[r]` enters, any earlier, smaller value can never be a window maximum again: it leaves the window before `nums[r]` does.',
+      '**A monotonic deque of indices.** `q` holds indices whose values decrease from front to back. A *deque* (double-ended queue) can add and remove at both ends in O(1): `append`/`pop` at the back, `popleft` at the front.',
+      '**Enter on the right:** pop every index at the back whose value is smaller than `nums[r]`, then append r.',
+      '**Leave on the left:** if the front index has slid out of the window (`l > q[0]`), drop it.',
+      '**The maximum is the front.** Once the window is full (`r + 1 >= k`), `nums[q[0]]` is its maximum; record it and move `l`.',
+    ],
+    example: 'For `[1,3,-1,-3,5,3,6,7]`, k = 3: after 1, 3, -1 the deque holds [3, -1] (1 was popped by 3): max 3. -3 enters: [3, -1, -3], max 3. 5 enters and pops all three: [5], max 5. 3: [5, 3], max 5. 6 pops both: [6]. 7 pops 6: [7].',
+    time: 'O(n): every index is appended once and removed at most once (n = len(nums)).',
+    space: 'O(k): the deque holds at most k indices.',
+    watch: ['Values in `q` decrease from front to back; the front is the current maximum.'],
+  },
+  patterns: ['Sliding window', 'Monotonic deque'],
+  hints: [
+    'Recomputing each window\'s max is O(n·k). Which elements can never be a maximum again?',
+    'An element with a bigger element to its right inside the window.',
+    'Keep a deque of indices with decreasing values: pop smaller values from the back when a new element arrives, and pop the front when it leaves the window.',
+  ],
+  interview: {
+    clarify: ['Is 1 ≤ k ≤ len(nums)? (yes)', 'Negative numbers? (yes)'],
+    edgeCases: ['k = 1 (the array itself)', 'k = n (one maximum)', 'Increasing or decreasing arrays', 'Equal values'],
+    bruteForce: 'Take the max of every window: O(n·k).',
+    optimize: 'A heap with lazy deletion gives O(n log n). A monotonic deque discards dominated elements for good, so each element is handled O(1) times: O(n).',
+    followUps: ['Sliding window minimum (flip the comparison).', 'Shortest Subarray with Sum at Least K (862): a monotonic deque on prefix sums.'],
+  },
+  complexity: { time: 'O(n)', space: 'O(k)' },
+  scale: { inputs: { random: (n, r) => ({ nums: gen.ints(n, r, -100, 100), k: '4' }) } },
+  notes: [
+    { match: 'output = []', text: 'The maximum of each window.' },
+    { match: 'q = deque()', text: 'Indices whose values decrease from front to back.' },
+    { match: 'l = r = 0', text: 'The window is nums[l..r].' },
+    { match: 'while r < len(nums)', text: 'Slide the right end across the array.' },
+    { match: 'while q and nums[q[-1]] < nums[r]', text: 'Is the value at the back smaller than the newcomer?' },
+    { match: 'q.pop()', text: 'It can never be a maximum again: drop it.' },
+    { match: 'q.append(r)', text: 'The newcomer joins at the back.' },
+    { match: 'if l > q[0]', text: 'Has the front index slid out of the window?' },
+    { match: 'q.popleft()', text: 'Then drop it.' },
+    { match: 'if (r + 1) >= k', text: 'Is the window full (k elements)?' },
+    { match: 'output.append(nums[q[0]])', text: 'The front of the deque is the window\'s maximum.' },
+    { match: 'l += 1', text: 'Slide the left end.' },
+    { match: 'r += 1', text: 'Next element enters.' },
+    { match: 'return output', text: 'Return the result.' },
+  ],
+} satisfies ProblemConfig;

@@ -1,0 +1,62 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 678,
+  slug: 'valid-parenthesis-string',
+  title: 'Valid Parenthesis String',
+  difficulty: 'Medium',
+  category: 'Greedy',
+  driver: 'result = Solution().checkValidString(s)',
+  inputs: [{ name: 's', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { s: '"()"' }, expected: 'true' },
+    { label: 'Example 2', args: { s: '"(*)"' }, expected: 'true' },
+    { label: 'Example 3', args: { s: '"(*))"' }, expected: 'true' },
+    { label: 'Stars cannot save it', args: { s: '"(*)("' }, expected: 'false' },
+  ],
+  explain: {
+    summary: '`s` contains `(`, `)` and `*`, where each `*` can be `(`, `)` or nothing. Decide whether some choice of the stars makes the string balanced.',
+    steps: [
+      '**Track a range instead of choosing.** For a plain bracket string, the number of open brackets (the balance) must never go negative and must end at 0. With stars, the balance after each prefix can be any value in a range `[leftMin, leftMax]`.',
+      '**Update the range.** `(` adds 1 to both ends; `)` subtracts 1 from both. `*` widens it: as `)` the minimum drops by 1, as `(` the maximum rises by 1.',
+      '**`leftMax < 0`: impossible.** Even turning every star into `(` leaves more `)` than `(` so far.',
+      '**Clamp `leftMin` at 0.** A negative balance is never allowed, so those choices are discarded; the smallest valid balance is 0 (some star was used as nothing instead of `)`).',
+      '**At the end**, a balance of 0 must be possible: `leftMin == 0`.',
+    ],
+    example: '`"(*))"`: after `(` [1,1]; `*` [0,2]; `)` [−1,1] → clamp [0,1]; `)` [−1,0] → clamp [0,0]. leftMin is 0: `true` (the star must be `(`, giving `(())`).',
+    time: 'O(n): one pass (n = len(s)).',
+    space: 'O(1).',
+    watch: ['`leftMin..leftMax` is every balance some choice of stars could give.'],
+  },
+  patterns: ['Greedy', 'Balance counting'],
+  hints: [
+    'Without stars, a counter of open brackets solves it. What does a star do to that counter?',
+    'It could add 1, subtract 1, or do nothing. Instead of branching, what if you tracked every possible value?',
+    'Keep the minimum and maximum possible open count. Fail if the maximum goes negative; clamp the minimum at 0; succeed if the minimum ends at 0.',
+  ],
+  interview: {
+    clarify: ['Can `*` be an empty string? (yes)', 'Only these three characters? (yes)'],
+    edgeCases: ['Only stars (true)', 'A `(` with no star or `)` after it', '`)` before any `(` or `*`'],
+    bruteForce: 'Try all 3^k ways to replace k stars: exponential. Memoized DP on (index, balance): O(n²).',
+    optimize: 'The possible balances always form a contiguous range, so two numbers describe them all: O(n), O(1).',
+    followUps: ['Two-stack solution: indices of `(` and of `*`, matched greedily.', 'Valid Parentheses (20).'],
+  },
+  complexity: { time: 'O(n)', space: 'O(1)' },
+  scale: { inputs: { random: (n, r) => ({ s: gen.string(n, r, '((**)') }) } },
+  notes: [
+    { match: 'leftMin, leftMax = 0, 0', text: 'The smallest and largest possible number of open brackets.' },
+    { match: 'for c in s', text: 'Read each character.' },
+    { match: 'if c == "("', text: 'An opening bracket?' },
+    { match: 'leftMin, leftMax = leftMin + 1, leftMax + 1', text: 'Every possibility gains an open bracket.' },
+    { match: 'elif c == ")"', text: 'A closing bracket?' },
+    { match: 'leftMin, leftMax = leftMin - 1, leftMax - 1', text: 'Every possibility closes one.' },
+    { match: 'leftMin, leftMax = leftMin - 1, leftMax + 1', text: 'A star: at best it closes one, at most it opens one.' },
+    { match: 'if leftMax < 0', text: 'Even the most open brackets possible is negative?' },
+    { match: 'return False', text: 'Too many closing brackets: invalid.' },
+    { match: 'if leftMin < 0', text: 'Would the smallest choice go negative?' },
+    { match: 'leftMin = 0', text: 'Discard it: a balance can never be negative.' },
+    { match: 'return leftMin == 0', text: 'Can the brackets end balanced?' },
+  ],
+} satisfies ProblemConfig;

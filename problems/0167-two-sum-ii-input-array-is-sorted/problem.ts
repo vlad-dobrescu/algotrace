@@ -1,0 +1,57 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 167,
+  slug: 'two-sum-ii-input-array-is-sorted',
+  title: 'Two Sum II - Input Array Is Sorted',
+  difficulty: 'Medium',
+  category: 'Two Pointers',
+  driver: 'result = Solution().twoSum(numbers, target)',
+  inputs: [{ name: 'numbers', kind: 'value' }, { name: 'target', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { numbers: '[2,7,11,15]', target: '9' }, expected: '[1,2]' },
+    { label: 'Example 2', args: { numbers: '[2,3,4]', target: '6' }, expected: '[1,3]' },
+    { label: 'Example 3', args: { numbers: '[-1,0]', target: '-1' }, expected: '[1,2]' },
+    { label: 'Both pointers move', args: { numbers: '[1,3,4,5,7,10,11]', target: '9' }, expected: '[3,4]' },
+  ],
+  explain: {
+    summary: 'In a sorted array, find the two numbers that add up to `target` and return their positions counted from 1. Exactly one answer exists, and only O(1) extra space may be used.',
+    steps: [
+      '**Start with the extremes.** `l` at the smallest number, `r` at the largest.',
+      '**Too big: move `r` left.** If `numbers[l] + numbers[r] > target`, then `numbers[r]` is too big even with the smallest partner left, so it can be in no pair: discard it.',
+      '**Too small: move `l` right.** Symmetrically, `numbers[l]` is too small even with the largest partner left: discard it.',
+      '**Equal: done.** Return the 1-based positions `l + 1` and `r + 1`.',
+      'Each step discards one number that cannot be part of the answer, so the pair is never skipped.',
+    ],
+    example: 'For `[1,3,4,5,7,10,11]`, target 9: 1+11 = 12 > 9, r←; 1+10 > 9, r←; 1+7 = 8 < 9, l→; 3+7 = 10 > 9, r←; 3+5 = 8 < 9, l→; 4+5 = 9: `[3,4]`.',
+    time: 'O(n): every step moves one pointer inwards (n = len(numbers)).',
+    space: 'O(1).',
+    watch: ['The shaded window between `l` and `r` holds every number still in play.'],
+  },
+  patterns: ['Two pointers', 'Sorted array'],
+  hints: [
+    'The hash map solution of Two Sum uses O(n) space. What does the sorted order give you?',
+    'Look at the smallest and largest numbers. If their sum is too big, what do you know about the largest?',
+    'It is too big for every partner. Drop it (move the right pointer) and repeat; drop the smallest when the sum is too small.',
+  ],
+  interview: {
+    clarify: ['1-indexed output? (yes)', 'Exactly one solution? (yes)', 'Can I use the same element twice? (no)'],
+    edgeCases: ['Two elements', 'Negative numbers', 'Duplicates (`[3,3]` with target 6)'],
+    bruteForce: 'Check every pair: O(n²). Binary search for each partner: O(n log n).',
+    optimize: 'Sortedness tells you which end to discard after each comparison, so two pointers find the pair in one O(n) pass with O(1) space.',
+    followUps: ['3Sum (15): fix one number, run this on the rest.', 'Count all pairs with sum below target.'],
+  },
+  complexity: { time: 'O(n)', space: 'O(1)' },
+  scale: { inputs: { 'pair in the middle': (n) => { const a = Array.from({ length: n }, (_, i) => 2 * i); const m = n >> 1; return { numbers: JSON.stringify(a), target: String(a[m - 1] + a[m]) }; } } },
+  notes: [
+    { match: 'l, r = 0, len(numbers) - 1', text: 'Start at the smallest and the largest number.' },
+    { match: 'while l < r', text: 'While two different numbers are left.' },
+    { match: 'curSum = numbers[l] + numbers[r]', text: 'Sum of the current pair.' },
+    { match: 'if curSum > target', text: 'Is the sum too big?' },
+    { match: 'r -= 1', text: 'numbers[r] is too big even with the smallest partner: drop it.' },
+    { match: 'elif curSum < target', text: 'Is the sum too small?' },
+    { match: 'l += 1', text: 'numbers[l] is too small even with the largest partner: drop it.' },
+    { match: 'return [l + 1, r + 1]', text: 'Found it; positions are 1-based.' },
+  ],
+} satisfies ProblemConfig;

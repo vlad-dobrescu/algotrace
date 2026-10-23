@@ -1,0 +1,60 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 253,
+  slug: 'meeting-rooms-ii',
+  title: 'Meeting Rooms II',
+  difficulty: 'Medium',
+  category: 'Intervals',
+  driver: 'result = Solution().minMeetingRooms(intervals)',
+  inputs: [{ name: 'intervals', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { intervals: '[[0,30],[5,10],[15,20]]' }, expected: '2' },
+    { label: 'Example 2', args: { intervals: '[[7,10],[2,4]]' }, expected: '1' },
+    { label: 'Three at once', args: { intervals: '[[1,5],[2,6],[3,7],[5,8],[6,9]]' }, expected: '3' },
+  ],
+  explain: {
+    summary: 'Return the minimum number of meeting rooms needed to hold all meetings. A meeting ending at 10 frees its room for one starting at 10.',
+    steps: [
+      '**Rooms needed = the most meetings running at the same moment.** So sweep through time and count how many are running.',
+      '**Only starts and ends matter**, not which meeting they belong to. Sort all start times and all end times separately.',
+      '**Two pointers over the two sorted lists.** If the next start comes before the next end, a meeting begins: `count += 1`. Otherwise one ends first: `count -= 1`. On a tie, the end is processed first (`start[s] < end[e]` is false), so a room freed at time t can be reused at time t.',
+      '**The answer is the largest `count` seen.** The loop can stop once every start is processed: after that the count only goes down.',
+    ],
+    example: '`[[0,30],[5,10],[15,20]]`: starts 0, 5, 15; ends 10, 20, 30. 0 starts (1), 5 starts (2), 10 ends (1), 15 starts (2). Maximum 2.',
+    time: 'O(n log n) for the two sorts; the sweep is O(n).',
+    space: 'O(n) for the two sorted lists.',
+    watch: ['`count` is the number of meetings in progress at the current moment.'],
+  },
+  patterns: ['Intervals', 'Sweep line', 'Two pointers'],
+  hints: [
+    'At any moment, how many rooms are in use?',
+    'As many as meetings in progress. The answer is the maximum of that over time.',
+    'Sort the starts and the ends separately and walk through them in time order, +1 at a start and −1 at an end.',
+  ],
+  interview: {
+    clarify: ['Does an end at t free the room for a start at t? (yes)', 'Empty input? (0 rooms)'],
+    edgeCases: ['No meetings', 'All meetings overlapping', 'Back-to-back meetings (one room)'],
+    bruteForce: 'For every start time, count the meetings covering it: O(n²).',
+    optimize: 'Sorting starts and ends turns it into a sweep: O(n log n). A min-heap of end times (pop rooms that have freed up) is the other standard O(n log n) solution.',
+    followUps: ['Return which room each meeting gets (heap of (end, room)).', 'Car Pooling (1094), My Calendar (729/731/732).'],
+  },
+  complexity: { time: 'O(n log n)', space: 'O(n)' },
+  scale: { inputs: { random: (n, r) => ({ intervals: gen.intervals(n, r) }) } },
+  notes: [
+    { match: 'start = sorted([i[0]', text: 'All start times, sorted.' },
+    { match: 'end = sorted([i[1]', text: 'All end times, sorted.' },
+    { match: 'res, count = 0, 0', text: 'Most meetings at once so far; meetings running right now.' },
+    { match: 's, e = 0, 0', text: 'Next start and next end to process.' },
+    { match: 'while s < len(intervals)', text: 'Until every meeting has started.' },
+    { match: 'if start[s] < end[e]', text: 'Does a meeting start before the next one ends?' },
+    { match: 's += 1', text: 'Process that start...' },
+    { match: 'count += 1', text: '...one more meeting in progress.' },
+    { match: 'e += 1', text: 'A meeting ends first (or at the same time)...' },
+    { match: 'count -= 1', text: '...freeing a room.' },
+    { match: 'res = max(res, count)', text: 'Rooms needed so far.' },
+    { match: 'return res', text: 'The peak number of simultaneous meetings.' },
+  ],
+} satisfies ProblemConfig;

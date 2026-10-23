@@ -1,0 +1,68 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+const square = (n: number) => JSON.stringify(Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => r * n + c + 1)));
+
+export default {
+  id: 54,
+  slug: 'spiral-matrix',
+  title: 'Spiral Matrix',
+  difficulty: 'Medium',
+  category: 'Math & Geometry',
+  driver: 'result = Solution().spiralOrder(matrix)',
+  inputs: [{ name: 'matrix', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { matrix: '[[1,2,3],[4,5,6],[7,8,9]]' }, expected: '[1,2,3,6,9,8,7,4,5]' },
+    { label: 'Example 2', args: { matrix: '[[1,2,3,4],[5,6,7,8],[9,10,11,12]]' }, expected: '[1,2,3,4,8,12,11,10,9,5,6,7]' },
+    { label: 'One column', args: { matrix: '[[1],[2],[3]]' }, expected: '[1,2,3]' },
+  ],
+  explain: {
+    summary: 'Return all elements of an m × n matrix in spiral order: along the top row, down the right column, back along the bottom row, up the left column, then the same for the inner part.',
+    steps: [
+      '**Four boundaries shrink inwards.** `top` and `left` are the first unread row and column; `bottom` and `right` are one past the last unread ones (exclusive bounds).',
+      '**One lap = four sides.** Read the top row left to right, then `top += 1`. Read the right column downwards, then `right -= 1`. Read the bottom row right to left, then `bottom -= 1`. Read the left column upwards, then `left += 1`.',
+      '**Check after the first two sides.** If a single row or column remained, the top row and right column may already have used it up; reading the bottom row or left column again would repeat elements. Hence the `break`.',
+      'Stop when the boundaries cross.',
+    ],
+    example: '3 × 4: top row 1, 2, 3, 4; right column 8, 12; bottom row 11, 10, 9; left column 5. The inner part is the single row 6, 7: read it as a top row, and the check stops the lap.',
+    time: 'O(m·n): each element is read once.',
+    space: 'O(1) besides the output.',
+    watch: ['The four boundaries close in after each side is read.'],
+  },
+  patterns: ['Matrix', 'Simulation'],
+  hints: [
+    'Walk the outer ring first. What changes after reading the top row?',
+    'That row is done, so the top boundary moves down. Keep four boundaries.',
+    'Read top row, right column, bottom row, left column, shrinking the matching boundary after each; stop when they cross, and watch out for a last single row or column.',
+  ],
+  interview: {
+    clarify: ['Can the matrix be non-square? (yes)', 'Empty matrix? (at least 1 × 1)'],
+    edgeCases: ['One row', 'One column', 'A tall or wide rectangle'],
+    bruteForce: 'Walk with a direction vector and a visited matrix, turning right when blocked: O(m·n) time, O(m·n) space.',
+    optimize: 'Four shrinking boundaries replace the visited matrix: O(1) extra space.',
+    followUps: ['Spiral Matrix II (59): fill a matrix in spiral order.', 'Rotate Image (48).'],
+  },
+  complexity: { time: 'O(m·n)', space: 'O(1)' },
+  scale: { sizes: [2, 4, 8, 16, 32], inputs: { square: (n) => ({ matrix: square(n) }) }, note: 'An n × n matrix.' },
+  notes: [
+    { match: 'res = []', text: 'Elements in spiral order.' },
+    { match: 'left, right = 0, len(matrix[0])', text: 'Unread columns are left .. right − 1.' },
+    { match: 'top, bottom = 0, len(matrix)', text: 'Unread rows are top .. bottom − 1.' },
+    { match: 'while left < right and top < bottom', text: 'While some cells are unread.' },
+    { match: 'for i in range(left, right)', text: 'Top row, left to right.' },
+    { match: 'res.append(matrix[top][i])', text: 'Read it.' },
+    { match: 'top += 1', text: 'The top row is done.' },
+    { match: 'for i in range(top, bottom)', text: 'Right column, top to bottom.' },
+    { match: 'res.append(matrix[i][right - 1])', text: 'Read it.' },
+    { match: 'right -= 1', text: 'The right column is done.' },
+    { match: 'if not (left < right and top < bottom)', text: 'Was that the last row or column?' },
+    { match: 'break', text: 'Then everything is read.' },
+    { match: 'for i in range(right - 1, left - 1, -1)', text: 'Bottom row, right to left.' },
+    { match: 'res.append(matrix[bottom - 1][i])', text: 'Read it.' },
+    { match: 'bottom -= 1', text: 'The bottom row is done.' },
+    { match: 'for i in range(bottom - 1, top - 1, -1)', text: 'Left column, bottom to top.' },
+    { match: 'res.append(matrix[i][left])', text: 'Read it.' },
+    { match: 'left += 1', text: 'The left column is done; the next lap is one ring in.' },
+    { match: 'return res', text: 'Return the result.' },
+  ],
+} satisfies ProblemConfig;

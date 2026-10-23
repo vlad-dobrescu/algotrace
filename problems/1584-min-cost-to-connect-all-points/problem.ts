@@ -1,0 +1,72 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+const points = (n: number, rand: () => number) => JSON.stringify(Array.from({ length: n }, () => [Math.floor(rand() * 100), Math.floor(rand() * 100)]));
+
+export default {
+  id: 1584,
+  slug: 'min-cost-to-connect-all-points',
+  title: 'Min Cost to Connect All Points',
+  difficulty: 'Medium',
+  category: 'Advanced Graphs',
+  driver: 'result = Solution().minCostConnectPoints(points)',
+  inputs: [{ name: 'points', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { points: '[[0,0],[2,2],[3,10],[5,2],[7,0]]' }, expected: '20' },
+    { label: 'Example 2', args: { points: '[[3,12],[-2,5],[-4,1]]' }, expected: '18' },
+  ],
+  explain: {
+    summary: 'Connecting two points costs their *Manhattan distance* `|x1 − x2| + |y1 − y2|`. Return the minimum total cost to connect all points, so that every pair is joined by some path.',
+    steps: [
+      '**A minimum spanning tree.** The cheapest way to connect n points uses n − 1 links with no cycle (a cycle has a removable link): a *spanning tree* of minimum total weight, an *MST*.',
+      '**Build the complete graph.** Every pair of points is a possible link, so `adj[i]` lists `[cost, j]` for every other point j.',
+      '**Prim\'s algorithm grows one tree.** Start from point 0. Repeatedly take the cheapest link from the tree to a point outside it, and add that point. The cheapest link leaving the tree is always safe to use (the *cut property* of MSTs).',
+      '**A min-heap holds the candidate links**; entries leading to points already in the tree are skipped when popped, like Dijkstra\'s stale entries.',
+    ],
+    example: 'Example 1 from (0,0): cheapest is (2,2) at 4; then (5,2) at 3; then (7,0) at 4; then (3,10) at 9 from (2,2). Total 4 + 3 + 4 + 9 = 20.',
+    time: 'O(n² log n): n² candidate links, each pushed and popped once in the worst case.',
+    space: 'O(n²) for the complete adjacency lists.',
+    watch: ['`visit` is the tree so far; each pop that is not skipped adds one link to it.'],
+  },
+  patterns: ['Minimum spanning tree', 'Prim', 'Heap'],
+  hints: [
+    'What shape does the cheapest set of connections have?',
+    'A tree over all points with minimum total weight: an MST.',
+    'Prim: grow a tree from one point, always adding the cheapest edge to a new point (min-heap). Kruskal with union-find also works.',
+  ],
+  interview: {
+    clarify: ['Manhattan distance? (yes)', 'Distinct points? (yes)'],
+    edgeCases: ['One point (cost 0)', 'Two points', 'Points on a line'],
+    bruteForce: 'Try all spanning trees: exponential.',
+    optimize: 'Prim with a heap is O(n² log n) on the complete graph; the O(n²) array version of Prim (no heap) is optimal for dense graphs.',
+    followUps: ['Kruskal: sort all edges and add those that join different components (union-find).', 'Connecting Cities With Minimum Cost (1135).'],
+  },
+  complexity: { time: 'O(n² log n)', space: 'O(n²)' },
+  scale: { sizes: [4, 8, 16, 32, 64], inputs: { random: (n, r) => ({ points: points(n, r) }) } },
+  // adj stores [cost, node] (cost first), which the graph view would read as [node, weight]
+  view: { graph: false },
+  notes: [
+    { match: 'N = len(points)', text: 'Number of points.' },
+    { match: 'adj = {i: [] for', text: 'Point -> [cost, other point] for every other point.' },
+    { match: 'for i in range(N)', text: 'Every pair of points...' },
+    { match: 'x1, y1 = points[i]', text: 'First point.' },
+    { match: 'for j in range(i + 1, N)', text: '...each pair once.' },
+    { match: 'x2, y2 = points[j]', text: 'Second point.' },
+    { match: 'dist = abs(x1 - x2)', text: 'Manhattan distance between them.' },
+    { match: 'adj[i].append([dist, j])', text: 'A possible link, usable in both directions.' },
+    { match: 'adj[j].append([dist, i])', text: 'The same link from the other side.' },
+    { match: 'res = 0', text: 'Total cost of the links chosen.' },
+    { match: 'visit = set()', text: 'Points already in the tree.' },
+    { match: 'minH = [[0, 0]]', text: 'Candidate links [cost, point]; reaching point 0 costs nothing.' },
+    { match: 'while len(visit) < N', text: 'Until every point is connected.' },
+    { match: 'cost, i = heapq.heappop(minH)', text: 'The cheapest candidate link.' },
+    { match: 'if i in visit', text: 'Does it lead to a point already in the tree?' },
+    { match: 'continue', text: 'It would form a cycle: skip it.' },
+    { match: 'res += cost', text: 'Use this link.' },
+    { match: 'visit.add(i)', text: 'The point joins the tree.' },
+    { match: 'for neiCost, nei in adj[i]', text: 'Links from the new point...' },
+    { match: 'if nei not in visit', text: '...to points outside the tree...' },
+    { match: 'heapq.heappush(minH, [neiCost, nei])', text: '...become candidates.' },
+    { match: 'return res', text: 'Cost of the minimum spanning tree.' },
+  ],
+} satisfies ProblemConfig;

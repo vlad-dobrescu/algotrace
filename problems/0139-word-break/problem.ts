@@ -1,0 +1,56 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 139,
+  slug: 'word-break',
+  title: 'Word Break',
+  difficulty: 'Medium',
+  category: '1-D Dynamic Programming',
+  driver: 'result = Solution().wordBreak(s, wordDict)',
+  inputs: [{ name: 's', kind: 'value' }, { name: 'wordDict', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { s: '"leetcode"', wordDict: '["leet","code"]' }, expected: 'true' },
+    { label: 'Example 2', args: { s: '"applepenapple"', wordDict: '["apple","pen"]' }, expected: 'true' },
+    { label: 'Example 3', args: { s: '"catsandog"', wordDict: '["cats","dog","sand","and","cat"]' }, expected: 'false' },
+  ],
+  explain: {
+    summary: 'Can `s` be split into a sequence of words from `wordDict`? Words may be reused.',
+    steps: [
+      '**Suffix subproblems.** `dp[i]` is `True` if the suffix `s[i:]` can be split into dictionary words. The empty suffix can (`dp[len(s)] = True`).',
+      '**Try every word at position i.** If `s` continues with word w at i, then `s[i:]` splits exactly when the rest `s[i + len(w):]` does, which is already computed because we fill from the right.',
+      '**Stop at the first success**: one way is enough.',
+      'Trying greedily (always the first matching word) fails: in "catsandog", "cats" then "and" leaves "og"; the DP checks every option without repeating work.',
+    ],
+    example: '"leetcode": dp[8] = True. At i = 4, "code" matches and dp[8] is True, so dp[4] = True. At i = 0, "leet" matches and dp[4] is True: dp[0] = True.',
+    time: 'O(n · m · k): n positions × m words × comparing up to k characters (k = longest word).',
+    space: 'O(n) for the table.',
+    watch: ['`dp[i]` turns True when a word starting at i lands on a True cell.'],
+  },
+  patterns: ['DP', 'String segmentation'],
+  hints: [
+    'If the string starts with a dictionary word w, what remains to be checked?',
+    'Whether the rest of the string can be split. That is the same question on a suffix.',
+    'dp[i] = can s[i:] be split; fill it from the right by trying every word at position i.',
+  ],
+  interview: {
+    clarify: ['Can words be reused? (yes)', 'Are dictionary words distinct? (yes)'],
+    edgeCases: ['A word that is a prefix of another ("cat", "cats")', 'No word matches the start', 's is a single dictionary word'],
+    bruteForce: 'Recursion trying every word at every position: exponential when many splits overlap.',
+    optimize: 'Each suffix is answered once: O(n·m·k). A set of words and trying every end index is O(n²·k) instead, better when the dictionary is large.',
+    followUps: ['Word Break II (140): return all splits.', 'A trie of the words to match prefixes faster.'],
+  },
+  complexity: { time: 'O(n·m·k)', space: 'O(n)' },
+  scale: { inputs: { 'never splits': (n) => ({ s: JSON.stringify('a'.repeat(n) + 'b'), wordDict: '["a","aa","aaa"]' }) }, note: 'All a\'s then a b: every position is tried and fails.' },
+  notes: [
+    { match: 'dp = [False] * (len(s) + 1)', text: 'dp[i]: can s[i:] be split into words?' },
+    { match: 'dp[len(s)] = True', text: 'The empty suffix needs no words.' },
+    { match: 'for i in range(len(s) - 1, -1, -1)', text: 'Suffixes from the shortest to the whole string.' },
+    { match: 'for w in wordDict', text: 'Try each word at position i.' },
+    { match: 'if (i + len(w)) <= len(s) and', text: 'Does s continue with w at i?' },
+    { match: 'dp[i] = dp[i + len(w)]', text: 'Then s[i:] splits if what follows w splits.' },
+    { match: 'if dp[i]', text: 'Found a way?' },
+    { match: 'break', text: 'One way is enough.' },
+    { match: 'return dp[0]', text: 'Can the whole string be split?' },
+  ],
+} satisfies ProblemConfig;

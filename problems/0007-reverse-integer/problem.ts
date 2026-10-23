@@ -1,0 +1,58 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 7,
+  slug: 'reverse-integer',
+  title: 'Reverse Integer',
+  difficulty: 'Medium',
+  category: 'Bit Manipulation',
+  driver: 'result = Solution().reverse(x)',
+  inputs: [{ name: 'x', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { x: '123' }, expected: '321' },
+    { label: 'Example 2', args: { x: '-123' }, expected: '-321' },
+    { label: 'Example 3', args: { x: '120' }, expected: '21' },
+    { label: 'Overflow', args: { x: '1534236469' }, expected: '0' },
+  ],
+  explain: {
+    summary: 'Reverse the digits of a signed 32-bit integer. If the result does not fit in 32 bits, return 0. Assume the machine cannot store 64-bit integers.',
+    steps: [
+      '**Pop the last digit, push it onto the result.** `digit` is x\'s last digit; `x` drops it; `res = res * 10 + digit` appends it.',
+      '**Keep the sign right in Python.** Python\'s `%` and `//` round toward minus infinity (`-1 % 10 == 9`). `math.fmod` and `int(x / 10)` truncate toward 0, like C, so negative numbers give negative digits.',
+      '**Check for overflow before it happens.** `res * 10 + digit` exceeds MAX exactly when `res > MAX // 10`, or `res == MAX // 10` and the digit is bigger than MAX\'s last digit (7). The negative side is the mirror image with MIN (last digit −8).',
+      'Checking first means no value outside 32 bits is ever computed, which is what the "no 64-bit" rule asks for.',
+    ],
+    example: '1534236469 reversed would be 9646324351. After eight digits res = 96463243 < 214748364, fine; then res = 964632435 > 214748364 before the last digit: return 0.',
+    time: 'O(log x): one step per decimal digit (at most 10).',
+    space: 'O(1).',
+    watch: ['`res` grows by one digit per step while `x` loses one.'],
+  },
+  patterns: ['Math', 'Overflow checks'],
+  hints: [
+    'How do you take the last digit off a number, and how do you append a digit to another number?',
+    'x % 10 and x // 10; res * 10 + digit. In Python, watch out for negative numbers.',
+    'Before appending, check whether res * 10 + digit would leave the 32-bit range, using MAX // 10 and MAX % 10.',
+  ],
+  interview: {
+    clarify: ['Return 0 on overflow? (yes)', 'Can I use 64-bit integers? (no)'],
+    edgeCases: ['Trailing zeros (120 → 21)', 'Negative numbers', 'Overflow (1534236469)', '0'],
+    bruteForce: 'Reverse the string and parse it, then compare with the limits. That uses a wider number internally.',
+    optimize: 'Digit-by-digit with an overflow check before each append stays within 32 bits: O(log x).',
+    followUps: ['Palindrome Number (9).', 'String to Integer (atoi) (8): the same overflow checks.'],
+  },
+  complexity: { time: 'O(log x)', space: 'O(1)' },
+  notes: [
+    { match: 'MIN = -2147483648', text: 'Smallest 32-bit integer.' },
+    { match: 'MAX = 2147483647', text: 'Largest 32-bit integer.' },
+    { match: 'res = 0', text: 'The reversed number so far.' },
+    { match: 'while x', text: 'While digits remain.' },
+    { match: 'digit = int(math.fmod(x, 10))', text: 'The last digit, with x\'s sign.' },
+    { match: 'x = int(x / 10)', text: 'Drop the last digit (truncating toward 0).' },
+    { match: 'if res > MAX // 10 or', text: 'Would appending this digit go above MAX?' },
+    { match: 'if res < int(MIN / 10) or', text: 'Would it go below MIN?' },
+    { match: 'return 0', text: 'Overflow: return 0.' },
+    { match: 'res = (res * 10) + digit', text: 'Append the digit.' },
+    { match: 'return res', text: 'The reversed number.' },
+  ],
+} satisfies ProblemConfig;

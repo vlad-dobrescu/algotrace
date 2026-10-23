@@ -1,0 +1,57 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 50,
+  slug: 'powx-n',
+  title: 'Pow(x, n)',
+  difficulty: 'Medium',
+  category: 'Math & Geometry',
+  driver: 'result = Solution().myPow(x, n)',
+  inputs: [{ name: 'x', kind: 'value' }, { name: 'n', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { x: '2.0', n: '10' }, expected: '1024.0' },
+    { label: 'Example 3', args: { x: '2.0', n: '-2' }, expected: '0.25' },
+    { label: 'Odd exponent', args: { x: '3.0', n: '5' }, expected: '243.0' },
+  ],
+  explain: {
+    summary: 'Compute x raised to the power n (n may be negative) without a built-in power function, faster than n multiplications.',
+    steps: [
+      '**Square the base, halve the exponent.** xⁿ = (x²)^(n/2) when n is even, and x · (x²)^((n−1)/2) when n is odd. `n // 2` covers both cases. This is *binary exponentiation* (fast power).',
+      '**Each call halves n**, so only about log₂ n calls are needed instead of n multiplications.',
+      '**Odd n:** the leftover factor x is multiplied in on the way back up.',
+      '**Negative n:** compute x^|n| and take the reciprocal, since x⁻ⁿ = 1 / xⁿ.',
+    ],
+    example: '2¹⁰ = 4⁵ = 4 · 16² = 4 · 256¹ = 4 · 256 · (65536⁰ = 1) = 1024. Four calls instead of ten multiplications.',
+    time: 'O(log n): n halves each call.',
+    space: 'O(log n) for the recursion (an iterative loop gets O(1)).',
+    watch: ['Each call squares x and halves n.'],
+  },
+  patterns: ['Recursion', 'Binary exponentiation', 'Divide and conquer'],
+  hints: [
+    'Multiplying x by itself n times is O(n). How does x¹⁰ relate to x⁵?',
+    'x¹⁰ = (x⁵)², and x⁵ = x · (x²)². Halving the exponent each time is enough.',
+    'Recurse on (x², n // 2), multiplying by x when n is odd; handle negative n with 1 / x^|n|.',
+  ],
+  interview: {
+    clarify: ['Negative n? (yes)', 'x = 0 with negative n? (not given)', 'Precision? (floating point is fine)'],
+    edgeCases: ['n = 0 (1)', 'Negative n', 'n = −2³¹ (|n| overflows in fixed-width ints, not in Python)', 'x = 0'],
+    bruteForce: 'Multiply n times: O(n), too slow for n up to 2³¹.',
+    optimize: 'Binary exponentiation: O(log n) multiplications.',
+    followUps: ['Iterative version over the bits of n.', 'Modular exponentiation (`pow(x, n, mod)`).', 'Super Pow (372).'],
+  },
+  complexity: { time: 'O(log n)', space: 'O(log n)' },
+  scale: { sizes: [2, 16, 256, 4096, 65536, 1048576], inputs: { n: (n) => ({ x: '1.0000001', n: String(n) }) }, note: 'Logarithmic: n × 16 adds four calls.' },
+  view: { callLabel: { helper: '{n}' } },
+  notes: [
+    { match: 'def helper(x, n)', text: 'helper(x, n) computes xⁿ for n ≥ 0.' },
+    { match: 'if x == 0', text: 'Zero base?' },
+    { match: 'return 0', text: 'Zero to any positive power is 0.' },
+    { match: 'if n == 0', text: 'Exponent 0?' },
+    { match: 'return 1', text: 'Anything to the power 0 is 1.' },
+    { match: 'res = helper(x * x, n // 2)', text: 'xⁿ = (x²)^(n // 2), times one extra x if n is odd.' },
+    { match: 'return x * res if n % 2 else res', text: 'Add the leftover x for odd n.' },
+    { match: 'res = helper(x, abs(n))', text: 'Compute x^|n|.' },
+    { match: 'return res if n >= 0 else 1 / res', text: 'A negative exponent is the reciprocal.' },
+  ],
+} satisfies ProblemConfig;

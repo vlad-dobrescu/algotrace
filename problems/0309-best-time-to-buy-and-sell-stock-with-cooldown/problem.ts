@@ -1,0 +1,61 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 309,
+  slug: 'best-time-to-buy-and-sell-stock-with-cooldown',
+  title: 'Best Time to Buy and Sell Stock with Cooldown',
+  difficulty: 'Medium',
+  category: '2-D Dynamic Programming',
+  driver: 'result = Solution().maxProfit(prices)',
+  inputs: [{ name: 'prices', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { prices: '[1,2,3,0,2]' }, expected: '3' },
+    { label: 'Example 2', args: { prices: '[1]' }, expected: '0' },
+  ],
+  explain: {
+    summary: 'Buy and sell a stock as many times as you like, holding at most one share at a time. After selling you must wait one day (cooldown) before buying again. Return the maximum profit.',
+    steps: [
+      '**The state is (day i, whether you may buy).** Everything that matters about the past is whether you hold a share. `dfs(i, buying)` returns the best profit from day i on in that state.',
+      '**Options.** You can always do nothing today (`cooldown`: move to day i + 1, same state). If buying, you may buy: pay `prices[i]` and switch state. If holding, you may sell: earn `prices[i]` and jump to day **i + 2**, which enforces the cooldown.',
+      '**Memoize.** There are only 2n states, but the recursion reaches each one many times. `dp` stores each answer the first time, so later calls return it immediately. This is *top-down DP*.',
+      '`not buying` flips the boolean.',
+    ],
+    example: '`[1,2,3,0,2]`: buy at 1, sell at 2 (+1), cooldown on day 2, buy at 0, sell at 2 (+2). Total 3. Selling at 3 instead would block buying at 0.',
+    time: 'O(n): 2n states, each computed once with O(1) work.',
+    space: 'O(n) for the memo and the recursion depth.',
+    watch: ['The recursion tree collapses: repeated (i, buying) calls return from `dp` at once.'],
+  },
+  patterns: ['DP', 'Memoization', 'State machine'],
+  hints: [
+    'At each day, what do you need to know about the past to decide?',
+    'Only whether you currently hold a share. So the state is (day, holding?).',
+    'Recurse with memoization: do nothing, buy (if not holding), or sell and skip a day (if holding).',
+  ],
+  interview: {
+    clarify: ['Unlimited transactions? (yes)', 'One share at a time? (yes)', 'Cooldown exactly one day? (yes)'],
+    edgeCases: ['One day', 'Falling prices (0)', 'The cooldown blocks the obvious greedy sale'],
+    bruteForce: 'Try every buy/sell/rest sequence: O(3ⁿ).',
+    optimize: 'Only 2n distinct states exist, so memoization makes it O(n). Bottom-up with three variables (held, sold, rest) is O(1) space.',
+    followUps: ['With a transaction fee (714).', 'At most k transactions (188).'],
+  },
+  complexity: { time: 'O(n)', space: 'O(n)' },
+  scale: { inputs: { random: (n, r) => ({ prices: gen.ints(n, r, 0, 100) }) } },
+  view: { callLabel: { dfs: '{i},{buying}' } },
+  notes: [
+    { match: 'dp = {}', text: '(day, buying?) -> best profit from that state; filled as states are solved.' },
+    { match: 'def dfs(i, buying)', text: 'Best profit from day i on, given whether we may buy.' },
+    { match: 'if i >= len(prices)', text: 'No days left?' },
+    { match: 'return 0', text: 'Nothing more to earn.' },
+    { match: 'if (i, buying) in dp', text: 'Already solved this state?' },
+    { match: 'return dp[(i, buying)]', text: 'Reuse the stored answer.' },
+    { match: 'cooldown = dfs(i + 1, buying)', text: 'Option: do nothing today.' },
+    { match: 'if buying', text: 'Not holding a share?' },
+    { match: 'buy = dfs(i + 1, not buying) - prices[i]', text: 'Option: buy today (pay the price), then hold.' },
+    { match: 'dp[(i, buying)] = max(buy, cooldown)', text: 'Keep the better choice.' },
+    { match: 'sell = dfs(i + 2, not buying) + prices[i]', text: 'Option: sell today, then skip a day (cooldown).' },
+    { match: 'dp[(i, buying)] = max(sell, cooldown)', text: 'Keep the better choice.' },
+    { match: 'return dfs(0, True)', text: 'Start on day 0, free to buy.' },
+  ],
+} satisfies ProblemConfig;

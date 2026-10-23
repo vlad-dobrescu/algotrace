@@ -1,0 +1,58 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 17,
+  slug: 'letter-combinations-of-a-phone-number',
+  title: 'Letter Combinations of a Phone Number',
+  difficulty: 'Medium',
+  category: 'Backtracking',
+  driver: 'result = Solution().letterCombinations(digits)',
+  inputs: [{ name: 'digits', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { digits: '"23"' }, expected: '["ad","ae","af","bd","be","bf","cd","ce","cf"]' },
+    { label: 'Example 2', args: { digits: '""' }, expected: '[]' },
+    { label: 'Example 3', args: { digits: '"2"' }, expected: '["a","b","c"]' },
+  ],
+  explain: {
+    summary: 'Each digit 2–9 maps to letters as on a phone keypad (2 → abc, ..., 9 → wxyz). Return every string you can type by picking one letter per digit of `digits`.',
+    steps: [
+      '**One level per digit.** `backtrack(i, curStr)` has chosen letters for the first i digits; it loops over the letters of digit i and recurses for each.',
+      '**Strings are immutable**, so `curStr + c` builds a new string for the child call and there is nothing to undo afterwards.',
+      '**Full length:** record the string.',
+      '**Empty input** must return `[]`, not `[""]`, hence the `if digits` guard.',
+    ],
+    example: '"23": a then d, e, f → ad, ae, af; b → bd, be, bf; c → cd, ce, cf.',
+    time: 'O(n·4ⁿ): up to 4 letters per digit gives at most 4ⁿ strings, each built in O(n).',
+    space: 'O(n) for the recursion depth, besides the output.',
+    watch: ['Each level of the recursion tree adds one letter.'],
+  },
+  patterns: ['Backtracking', 'Cartesian product'],
+  hints: [
+    'If you knew all combinations for the first k digits, how would you get those for k + 1?',
+    'Append each letter of the next digit to each of them. Recursion does this depth-first.',
+    'Recurse on the digit index with the string built so far; record it when its length equals len(digits).',
+  ],
+  interview: {
+    clarify: ['Only digits 2–9? (yes)', 'Empty input? (return [])'],
+    edgeCases: ['Empty string', 'Digits 7 and 9 (four letters)', 'A single digit'],
+    bruteForce: 'Nested loops work only for a fixed number of digits; recursion handles any length.',
+    optimize: 'Every combination is output, so O(n·4ⁿ) is optimal. `itertools.product` does the same.',
+    followUps: ['Iterative BFS: start with [""] and extend by each digit\'s letters.'],
+  },
+  complexity: { time: 'O(n·4ⁿ)', space: 'O(n)' },
+  scale: { sizes: [1, 2, 3, 4, 5], inputs: { digits: (n) => ({ digits: JSON.stringify('23456789'.slice(0, n)) }) } },
+  notes: [
+    { match: 'res = []', text: 'All letter combinations.' },
+    { match: 'digitToChar = {', text: 'The keypad: digit -> its letters.' },
+    { match: 'def backtrack(i, curStr)', text: 'Letters for digits[:i] are chosen in curStr; choose the rest.' },
+    { match: 'if len(curStr) == len(digits)', text: 'One letter per digit already?' },
+    { match: 'res.append(curStr)', text: 'A complete combination.' },
+    { match: 'return', text: 'This leaf is done.', exact: true },
+    { match: 'for c in digitToChar[digits[i]]', text: 'Each letter on the i-th digit\'s key.' },
+    { match: 'backtrack(i + 1, curStr + c)', text: 'Add it and choose the next digit\'s letter.' },
+    { match: 'if digits:', text: 'Any digits at all?' },
+    { match: 'backtrack(0, "")', text: 'Start with the empty string.' },
+    { match: 'return res', text: 'Every combination.' },
+  ],
+} satisfies ProblemConfig;

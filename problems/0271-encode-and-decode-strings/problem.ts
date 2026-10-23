@@ -1,0 +1,60 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 271,
+  slug: 'encode-and-decode-strings',
+  title: 'Encode and Decode Strings',
+  difficulty: 'Medium',
+  category: 'Arrays & Hashing',
+  driver: 'codec = Solution()\nencoded = codec.encode(strs)\nresult = codec.decode(encoded)',
+  inputs: [{ name: 'strs', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { strs: '["neet","code","love","you"]' }, expected: '["neet","code","love","you"]' },
+    { label: 'Example 2', args: { strs: '["we","say",":","yes"]' }, expected: '["we","say",":","yes"]' },
+    { label: 'Tricky content', args: { strs: '["4#ab","","12#"]' }, expected: '["4#ab","","12#"]' },
+  ],
+  explain: {
+    summary: 'Design `encode`, which turns a list of strings into one string, and `decode`, which turns that string back into the exact same list. The strings may contain any character, including the ones you would like to use as separators.',
+    steps: [
+      '**A plain separator fails.** Joining with `","` breaks as soon as a word contains a comma, and every other character has the same problem.',
+      '**Length prefix.** Write each string as `<length>#<string>`, e.g. `"neet"` becomes `"4#neet"`. The decoder never has to guess where a string ends: it reads the length first.',
+      '**Decoding.** From position `i`, move `j` forward to the next `#`; the digits `s[i:j]` are the length. The string is the next `length` characters after the `#`. Then jump `i` past it.',
+      '**Why a `#` inside a string is harmless.** The decoder only searches for `#` right after a string ends, where the digits of the next length are. Inside a string it skips `length` characters without looking at them.',
+    ],
+    example: '`["4#ab","","12#"]` encodes to `"4#4#ab0#3#12#"`. Decoding: digits `4`, read `"4#ab"`; digits `0`, read `""`; digits `3`, read `"12#"`.',
+    time: 'O(n) for both, where n is the total number of characters (the `+=` building is amortized linear in CPython; `"".join` is the safe idiom).',
+    space: 'O(n) for the encoded string and the decoded list.',
+  },
+  patterns: ['String encoding', 'Length prefix'],
+  hints: [
+    'Any separator character could appear inside a string. What information would make a separator unnecessary?',
+    'If the decoder knew each string\'s length, it could just count characters.',
+    'Write the length before each string, followed by a marker that ends the number, like `#`.',
+  ],
+  interview: {
+    clarify: ['Which characters can the strings contain? (any of the 256 ASCII characters)', 'Can the list or a string be empty? (yes)'],
+    edgeCases: ['An empty string in the list', 'Strings containing `#` and digits', 'A string of length 10 or more (multi-digit length)', 'An empty list'],
+    bruteForce: 'Pick a separator and escape it inside strings (like `\\,`): workable but fiddly, and escaping must also handle the escape character.',
+    optimize: 'A length prefix needs no escaping at all, and both directions are a single linear pass.',
+    followUps: ['A fixed-width binary length (4 bytes) instead of digits and `#`.', 'Serialize and Deserialize Binary Tree (297) uses the same thinking.'],
+  },
+  complexity: { time: 'O(n)', space: 'O(n)' },
+  scale: { inputs: { random: (n, r) => ({ strs: gen.words(n, r, 4, 'ab#') }) }, note: 'n words of 4 characters, some containing `#`.' },
+  notes: [
+    { match: 'res = ""', text: 'The encoded string, built piece by piece.' },
+    { match: 'for s in strs', text: 'Encode each string in order.' },
+    { match: 'res += str(len(s))', text: 'Write the length, a `#`, then the string itself.' },
+    { match: 'return res', text: 'Return the result.' },
+    { match: 'res = []', text: 'The decoded strings.' },
+    { match: 'i = 0', text: '`i` is where the next length starts.' },
+    { match: 'while i < len(s)', text: 'Until the whole string is read.' },
+    { match: 'j = i', text: 'Scan from the start of the length digits.' },
+    { match: 'while s[j] != "#"', text: 'The `#` marks the end of the digits.' },
+    { match: 'j += 1', text: 'Still a digit: keep going.' },
+    { match: 'length = int(s[i:j])', text: 'The digits between i and j are this string\'s length.' },
+    { match: 'res.append(s[j + 1', text: 'The string is the next `length` characters after the `#`.' },
+    { match: 'i = j + 1 + length', text: 'Jump to the start of the next length.' },
+  ],
+} satisfies ProblemConfig;

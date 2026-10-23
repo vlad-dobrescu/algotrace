@@ -1,0 +1,55 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 322,
+  slug: 'coin-change',
+  title: 'Coin Change',
+  difficulty: 'Medium',
+  category: '1-D Dynamic Programming',
+  driver: 'result = Solution().coinChange(coins, amount)',
+  inputs: [{ name: 'coins', kind: 'value' }, { name: 'amount', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { coins: '[1,2,5]', amount: '11' }, expected: '3' },
+    { label: 'Example 2', args: { coins: '[2]', amount: '3' }, expected: '-1' },
+    { label: 'Example 3', args: { coins: '[1]', amount: '0' }, expected: '0' },
+    { label: 'Greedy fails', args: { coins: '[1,3,4]', amount: '6' }, expected: '2' },
+  ],
+  explain: {
+    summary: 'Return the fewest coins (each denomination available without limit) that add up to `amount`, or -1 if it cannot be made.',
+    steps: [
+      '**Greedy does not work.** With coins 1, 3, 4 and amount 6, taking the biggest coin first gives 4 + 1 + 1 (3 coins), but 3 + 3 uses 2.',
+      '**Subproblems: every smaller amount.** `dp[a]` is the fewest coins making a. If the last coin used is c, the rest makes a − c optimally: dp[a] = 1 + min over coins c of dp[a − c].',
+      '**Fill from 0 upwards.** `dp[0] = 0`. Amounts are processed in increasing order, so `dp[a - c]` is final when `dp[a]` needs it.',
+      '**`amount + 1` means "impossible".** No real answer can exceed `amount` (all 1-coins), so it works as infinity; if it is still there at the end, return -1.',
+    ],
+    example: 'Coins [1,3,4], amount 6: dp = 0, 1, 2, 1, 1, 2, 2. dp[6] = 1 + min(dp[5], dp[3], dp[2]) = 1 + 1 = 2.',
+    time: 'O(amount · k): every amount tries all k coins.',
+    space: 'O(amount) for the table.',
+    watch: ['`dp[a]` only ever decreases as more coins are tried.'],
+  },
+  patterns: ['DP', 'Unbounded knapsack'],
+  hints: [
+    'Why does always taking the largest coin fail? Try coins [1,3,4] and amount 6.',
+    'Suppose the last coin is c. What is left to solve?',
+    'dp[a] = 1 + min(dp[a − c]) over the coins; fill dp from 0 to amount, using amount + 1 as "impossible".',
+  ],
+  interview: {
+    clarify: ['Unlimited coins of each kind? (yes)', 'Return -1 when impossible? (yes)', 'Amount 0? (0 coins)'],
+    edgeCases: ['Amount 0', 'No combination works', 'A single coin larger than the amount'],
+    bruteForce: 'Recursion over every coin at every step: exponential.',
+    optimize: 'Each amount\'s answer is reused many times; computing each once gives O(amount · k). BFS over amounts also works (fewest coins = shortest path).',
+    followUps: ['Coin Change II (518): count the combinations.', 'Return the coins used.'],
+  },
+  complexity: { time: 'O(amount·k)', space: 'O(amount)' },
+  scale: { sizes: [8, 32, 128, 512, 2048], inputs: { amount: (n) => ({ coins: '[1,3,4,7]', amount: String(n) }) }, note: 'Four coins; the amount grows.' },
+  notes: [
+    { match: 'dp = [amount + 1] * (amount + 1)', text: 'dp[a] = fewest coins for amount a; amount + 1 stands for "impossible".' },
+    { match: 'dp[0] = 0', text: 'Zero coins make amount 0.' },
+    { match: 'for a in range(1, amount + 1)', text: 'Solve every amount from 1 upwards.' },
+    { match: 'for c in coins', text: 'Try each coin as the last one.' },
+    { match: 'if a - c >= 0', text: 'Does the coin fit?' },
+    { match: 'dp[a] = min(dp[a], 1 + dp[a - c])', text: 'One coin plus the best way to make the rest.' },
+    { match: 'return dp[amount] if', text: 'The answer, or -1 if no combination works.' },
+  ],
+} satisfies ProblemConfig;

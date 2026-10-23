@@ -1,0 +1,60 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 347,
+  slug: 'top-k-frequent-elements',
+  title: 'Top K Frequent Elements',
+  difficulty: 'Medium',
+  category: 'Arrays & Hashing',
+  driver: 'result = Solution().topKFrequent(nums, k)',
+  inputs: [{ name: 'nums', kind: 'value' }, { name: 'k', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { nums: '[1,1,1,2,2,3]', k: '2' }, expected: '[1,2]' },
+    { label: 'Example 2', args: { nums: '[1]', k: '1' }, expected: '[1]' },
+    { label: 'Mixed order', args: { nums: '[4,1,-1,2,-1,2,3,2]', k: '2' }, expected: '[2,-1]' },
+  ],
+  explain: {
+    summary: 'Return the `k` values that appear most often in `nums`. The answer is guaranteed to be unique.',
+    steps: [
+      '**Count.** `count` maps each value to how many times it appears.',
+      '**Bucket by frequency.** A frequency is between 1 and n (n = len(nums)), so make n + 1 buckets: `freq[c]` lists the values that appear exactly `c` times. This is *bucket sort*: the frequencies index an array directly, so no comparison sort is needed.',
+      '**Read the buckets from the top.** Walk `i` from n down to 1 and collect the values in `freq[i]`; the first `k` collected are the most frequent.',
+    ],
+    example: 'For `[1,1,1,2,2,3]`, k = 2: count = `{1:3, 2:2, 3:1}`, so `freq[3] = [1]`, `freq[2] = [2]`, `freq[1] = [3]`. From the top: 1, then 2, and `res` has 2 values: `[1, 2]`.',
+    time: 'O(n): counting, filling buckets and scanning n + 1 buckets are each linear.',
+    space: 'O(n) for the counts and the buckets.',
+    watch: ['`freq` is indexed by how often a value appears, not by the value.'],
+  },
+  patterns: ['Hash map', 'Bucket sort'],
+  hints: [
+    'Start by counting how often each value appears.',
+    'Sorting the values by count costs O(n log n). A heap of size k gets O(n log k). Can you avoid comparisons altogether?',
+    'A count is at most n. Use the count as an array index.',
+    'Bucket i holds the values that appear i times; read buckets from n down until you have k values.',
+  ],
+  interview: {
+    clarify: ['Is the answer unique? (yes)', 'Any order for the output? (yes)', 'Is k always valid? (1 ≤ k ≤ number of distinct values)'],
+    edgeCases: ['k equals the number of distinct values', 'All values equal', 'Negative values (counts are still fine in a dict)'],
+    bruteForce: 'Count, then sort the distinct values by count: O(n log n).',
+    optimize: 'Only the top k matter: a min-heap of size k gives O(n log k). Since counts are bounded by n, bucket sort skips comparisons entirely: O(n).',
+    followUps: ['Top K Frequent Words (692): ties broken alphabetically, so a heap with (count, word) ordering.', 'Kth Largest Element (215): quickselect.'],
+  },
+  complexity: { time: 'O(n)', space: 'O(n)' },
+  scale: { inputs: { random: (n, r) => ({ nums: gen.ints(n, r, 0, Math.max(2, n >> 2)), k: '1' }) } },
+  notes: [
+    { match: 'count = {}', text: 'Value -> how many times it appears.' },
+    { match: 'freq = [[] for', text: 'Buckets 0..n: `freq[c]` will list the values that appear exactly c times.' },
+    { match: 'for n in nums', text: 'Count every number.' },
+    { match: 'count[n] = 1 +', text: 'One more occurrence of n (`get` gives 0 the first time).' },
+    { match: 'for n, c in count.items()', text: 'Each distinct value with its count.' },
+    { match: 'freq[c].append(n)', text: 'Drop the value into the bucket for its count.' },
+    { match: 'res = []', text: 'The answer, most frequent first.' },
+    { match: 'for i in range(len(freq) - 1, 0, -1)', text: 'Buckets from the highest count down.' },
+    { match: 'for n in freq[i]', text: 'Every value that appears exactly i times.' },
+    { match: 'res.append(n)', text: 'Take it: nothing left is more frequent.' },
+    { match: 'if len(res) == k', text: 'Have we collected k values?' },
+    { match: 'return res', text: 'Done: these are the k most frequent.' },
+  ],
+} satisfies ProblemConfig;

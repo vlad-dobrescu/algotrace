@@ -1,0 +1,68 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+const matrix = (rows: number, cols: number) => JSON.stringify(Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => 2 * (r * cols + c))));
+
+export default {
+  id: 74,
+  slug: 'search-a-2d-matrix',
+  title: 'Search a 2D Matrix',
+  difficulty: 'Medium',
+  category: 'Binary Search',
+  driver: 'result = Solution().searchMatrix(matrix, target)',
+  inputs: [{ name: 'matrix', kind: 'value' }, { name: 'target', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { matrix: '[[1,3,5,7],[10,11,16,20],[23,30,34,60]]', target: '3' }, expected: 'true' },
+    { label: 'Example 2', args: { matrix: '[[1,3,5,7],[10,11,16,20],[23,30,34,60]]', target: '13' }, expected: 'false' },
+    { label: 'Last row', args: { matrix: '[[1,3,5,7],[10,11,16,20],[23,30,34,60],[61,70,75,80]]', target: '75' }, expected: 'true' },
+  ],
+  explain: {
+    summary: 'Each row of `matrix` is sorted, and every row starts after the previous row ends. Decide whether `target` is in the matrix in O(log(m·n)) time.',
+    steps: [
+      '**Read row by row, the matrix is one sorted list.** So two binary searches work: first find the row, then search inside it.',
+      '**Binary search on rows.** For the middle row: if the target is bigger than its last element, the row and every row above it are too small (`top = row + 1`); if smaller than its first element, go up (`bot = row - 1`); otherwise the target can only be in this row.',
+      '**No row left means not found.** If `top > bot`, the target falls before the first row, after the last, or in a gap between rows.',
+      '**Binary search inside the row** with `l`, `r` and `m`, exactly like plain Binary Search.',
+    ],
+    example: 'Target 13: middle row `[10,11,16,20]` has 10 ≤ 13 ≤ 20, so search it: m = 1 (11 < 13) → l = 2; m = 2 (16 > 13) → r = 1. Range empty: `false`.',
+    time: 'O(log m + log n) = O(log(m·n)): one binary search over m rows, one over n columns.',
+    space: 'O(1).',
+    watch: ['The row pointer `row` jumps first; then `l`, `m`, `r` move within that row.'],
+  },
+  patterns: ['Binary search', 'Matrix'],
+  hints: [
+    'Which row could contain the target? Can you tell from a row\'s first and last elements?',
+    'Rows are sorted relative to each other, so you can binary search over the rows.',
+    'Once you have the row, binary search inside it. (Or treat the matrix as one array of m·n elements: index k is `matrix[k // n][k % n]`.)',
+  ],
+  interview: {
+    clarify: ['Does each row start after the previous one ends? (yes, strictly)', 'Can the matrix be empty? (no, at least 1×1)'],
+    edgeCases: ['One row or one column', 'Target smaller than everything or larger than everything', 'Target falls between two rows'],
+    bruteForce: 'Scan every cell: O(m·n). Binary search each row: O(m log n).',
+    optimize: 'The whole matrix is sorted when read row by row, so binary search over rows then within one row: O(log(m·n)).',
+    followUps: ['Search a 2D Matrix II (240): rows and columns sorted separately; start from the top-right corner, O(m + n).'],
+  },
+  complexity: { time: 'O(log(m·n))', space: 'O(1)' },
+  scale: { sizes: [2, 4, 8, 16, 32, 64], inputs: { 'not found': (n) => ({ matrix: matrix(n, n), target: '1' }) }, note: 'An n×n matrix: n² cells, about 2·log₂ n steps.' },
+  notes: [
+    { match: 'ROWS, COLS = len(matrix)', text: 'The matrix dimensions.' },
+    { match: 'top, bot = 0, ROWS - 1', text: 'The target\'s row, if any, is between top and bot.' },
+    { match: 'while top <= bot', text: 'While some rows are left.' },
+    { match: 'row = (top + bot) // 2', text: 'The middle row.' },
+    { match: 'if target > matrix[row][-1]', text: 'Is the target past this row\'s last element?' },
+    { match: 'top = row + 1', text: 'Then it is below this row.' },
+    { match: 'elif target < matrix[row][0]', text: 'Is it before this row\'s first element?' },
+    { match: 'bot = row - 1', text: 'Then it is above this row.' },
+    { match: 'break', text: 'It can only be in this row.' },
+    { match: 'if not (top <= bot)', text: 'Did the row search run out of rows?' },
+    { match: 'return False', text: 'Not in the matrix.' },
+    { match: 'l, r = 0, COLS - 1', text: 'Binary search inside the row.' },
+    { match: 'while l <= r', text: 'While the range is not empty.' },
+    { match: 'm = (l + r) // 2', text: 'The middle column.' },
+    { match: 'if target > matrix[row][m]', text: 'Is the middle too small?' },
+    { match: 'l = m + 1', text: 'Keep the right half.' },
+    { match: 'elif target < matrix[row][m]', text: 'Is the middle too big?' },
+    { match: 'r = m - 1', text: 'Keep the left half.' },
+    { match: 'return True', text: 'Found it.' },
+  ],
+} satisfies ProblemConfig;

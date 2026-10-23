@@ -1,0 +1,63 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 199,
+  slug: 'binary-tree-right-side-view',
+  title: 'Binary Tree Right Side View',
+  difficulty: 'Medium',
+  category: 'Trees',
+  driver: 'result = Solution().rightSideView(root)',
+  inputs: [{ name: 'root', kind: 'tree' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { root: '[1,2,3,null,5,null,4]' }, expected: '[1,3,4]' },
+    { label: 'Left side shows', args: { root: '[1,2,3,4,null,null,null,5]' }, expected: '[1,3,4,5]' },
+    { label: 'Example 3', args: { root: '[1,null,3]' }, expected: '[1,3]' },
+    { label: 'Example 4', args: { root: '[]' }, expected: '[]' },
+  ],
+  explain: {
+    summary: 'Imagine standing to the right of the tree. Return the values you can see from top to bottom: the rightmost node of each level.',
+    steps: [
+      '**Level by level.** *Breadth-first search* (BFS) visits the tree one level at a time using a queue: take nodes from the front, add their children at the back.',
+      '**Process exactly one level per round.** `qLen = len(q)` freezes the size of the current level; the `for` loop removes exactly those nodes, while their children queue up behind them for the next round.',
+      '**The last real node of a level is the one you see.** Children are added left then right, so the last non-`None` node popped in a round is the rightmost of that level.',
+      'This version also queues `None` children and skips them (`if node:`), which keeps the loop simple.',
+    ],
+    example: 'In `[1,2,3,4,null,null,null,5]`: levels are [1], [2,3], [4], [5]. The rightmost of each: 1, 3, 4, 5. Note that 4 and 5 hang off the left side but are still visible.',
+    time: 'O(n): every node enters and leaves the queue once (n = number of nodes).',
+    space: 'O(w): the queue holds about one level, w = the maximum width (up to n/2).',
+    watch: ['`rightSide` ends each round as the last real node of the level.'],
+  },
+  patterns: ['BFS', 'Level order'],
+  hints: [
+    'Is the answer just the right spine of the tree? Try a tree whose left side is deeper.',
+    'No: you need the rightmost node of every level. Which traversal goes level by level?',
+    'BFS with a queue, processing one level per round; record the last node of each round.',
+  ],
+  interview: {
+    clarify: ['Top to bottom order? (yes)', 'Empty tree? (return [])'],
+    edgeCases: ['Empty tree', 'Left subtree deeper than the right', 'A single path'],
+    bruteForce: 'Compute the full level-order traversal and take the last of each level: same O(n), more memory.',
+    optimize: 'BFS keeps only the current level. DFS visiting right before left also works: the first node seen at each depth is the answer, O(h) space.',
+    followUps: ['Left side view.', 'Binary Tree Level Order Traversal (102).'],
+  },
+  complexity: { time: 'O(n)', space: 'O(n)' },
+  scale: { inputs: { balanced: (n) => ({ root: gen.tree.complete(n) }), random: (n, r) => ({ root: gen.tree.random(n, r) }) } },
+  notes: [
+    { match: 'res = []', text: 'The visible value of each level.' },
+    { match: 'q = deque([root])', text: 'BFS queue, starting with the root.' },
+    { match: 'while q', text: 'One round per level.' },
+    { match: 'rightSide = None', text: 'Last real node seen on this level.' },
+    { match: 'qLen = len(q)', text: 'Exactly the nodes of this level are in the queue now.' },
+    { match: 'for i in range(qLen)', text: 'Process this level only.' },
+    { match: 'node = q.popleft()', text: 'Take the next node of the level.' },
+    { match: 'if node:', text: 'Skip empty children.' },
+    { match: 'rightSide = node', text: 'So far the rightmost node of this level.' },
+    { match: 'q.append(node.left)', text: 'Queue its children for the next level, left first...' },
+    { match: 'q.append(node.right)', text: '...then right.' },
+    { match: 'if rightSide', text: 'Did this level have a real node?' },
+    { match: 'res.append(rightSide.val)', text: 'The rightmost one is what you see from the right.' },
+    { match: 'return res', text: 'Return the result.' },
+  ],
+} satisfies ProblemConfig;

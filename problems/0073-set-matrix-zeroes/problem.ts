@@ -1,0 +1,62 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 73,
+  slug: 'set-matrix-zeroes',
+  title: 'Set Matrix Zeroes',
+  difficulty: 'Medium',
+  category: 'Math & Geometry',
+  driver: 'Solution().setZeroes(matrix)\nresult = matrix',
+  inputs: [{ name: 'matrix', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { matrix: '[[1,1,1],[1,0,1],[1,1,1]]' }, expected: '[[1,0,1],[0,0,0],[1,0,1]]' },
+    { label: 'Example 2', args: { matrix: '[[0,1,2,0],[3,4,5,2],[1,3,1,5]]' }, expected: '[[0,0,0,0],[0,4,5,0],[0,3,1,0]]' },
+  ],
+  explain: {
+    summary: 'If a cell is 0, set its entire row and column to 0, in place. Do it with O(1) extra space.',
+    steps: [
+      '**Do not zero while scanning**, or new zeros would wipe out more rows and columns. First record which rows and columns must become zero, then apply.',
+      '**Use the first row and column as the record.** `matrix[0][c] = 0` marks column c; `matrix[r][0] = 0` marks row r. Those cells are going to be zero anyway if marked.',
+      '**One clash: `matrix[0][0]`** would have to mark both row 0 and column 0. It is used for column 0, and the extra flag `rowZero` records row 0.',
+      '**Apply in the right order.** Zero the inner cells from the marks first; then column 0 (if `matrix[0][0]` is 0); then row 0 (if `rowZero`). Doing the first row or column earlier would destroy the marks.',
+    ],
+    example: 'Example 2: zeros at (0,0) and (0,3) mark columns 0 and 3 and set `rowZero`. The inner pass zeros columns 3 in rows 1–2; column 0 is zeroed because matrix[0][0] = 0; row 0 because of `rowZero`.',
+    time: 'O(m·n): a few passes over the matrix.',
+    space: 'O(1): the marks live in the matrix itself.',
+    watch: ['Row 0 and column 0 hold the marks until the very end.'],
+  },
+  patterns: ['Matrix', 'In-place markers'],
+  hints: [
+    'Why does setting zeros immediately during the scan fail?',
+    'Record which rows and columns must be zeroed, then apply. Sets of indices need O(m + n) space; where else could you store them?',
+    'In the first row and first column, with one extra flag for row 0. Apply the inner cells first, the first column and row last.',
+  ],
+  interview: {
+    clarify: ['In place? (yes)', 'Extra space limit? (O(1) for the follow-up)'],
+    edgeCases: ['A zero in the first row or column', 'matrix[0][0] is 0', 'No zeros'],
+    bruteForce: 'Copy the matrix and zero from the copy: O(m·n) space. Two sets of rows and columns: O(m + n) space.',
+    optimize: 'The first row and column can hold the row/column marks themselves, leaving O(1) extra space.',
+    followUps: ['Game of Life (289): another in-place marking trick.'],
+  },
+  complexity: { time: 'O(m·n)', space: 'O(1)' },
+  scale: { sizes: [2, 4, 8, 16, 32], inputs: { random: (n, r) => ({ matrix: gen.grid(n, n, r, 0.9, 1, 0) }) } },
+  notes: [
+    { match: 'ROWS, COLS = len(matrix)', text: 'Matrix size.' },
+    { match: 'rowZero = False', text: 'Must row 0 become zero? (matrix[0][0] is taken by column 0)' },
+    { match: 'for r in range(ROWS)', text: 'Go through every row.' },
+    { match: 'for c in range(COLS)', text: 'Go through every column.' },
+    { match: 'if matrix[r][c] == 0', text: 'A zero?' },
+    { match: 'matrix[0][c] = 0', text: 'Set the top cell of column c to 0 (in the scan, this marks the column).' },
+    { match: 'if r > 0', text: 'Not in the first row?' },
+    { match: 'matrix[r][0] = 0', text: 'Set the first cell of row r to 0 (in the scan, this marks the row).' },
+    { match: 'rowZero = True', text: 'Row 0 itself must become zero.' },
+    { match: 'for r in range(1, ROWS)', text: 'Every inner row...' },
+    { match: 'for c in range(1, COLS)', text: '...and inner column.' },
+    { match: 'if matrix[0][c] == 0 or matrix[r][0] == 0', text: 'Is its column or row marked?' },
+    { match: 'matrix[r][c] = 0', text: 'Zero it.' },
+    { match: 'if matrix[0][0] == 0', text: 'Must column 0 become zero?' },
+    { match: 'if rowZero', text: 'Must row 0 become zero?' },
+  ],
+} satisfies ProblemConfig;

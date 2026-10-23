@@ -1,0 +1,58 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 518,
+  slug: 'coin-change-ii',
+  title: 'Coin Change II',
+  difficulty: 'Medium',
+  category: '2-D Dynamic Programming',
+  driver: 'result = Solution().change(amount, coins)',
+  inputs: [{ name: 'amount', kind: 'value' }, { name: 'coins', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { amount: '5', coins: '[1,2,5]' }, expected: '4' },
+    { label: 'Example 2', args: { amount: '3', coins: '[2]' }, expected: '0' },
+    { label: 'Example 3', args: { amount: '10', coins: '[10]' }, expected: '1' },
+  ],
+  explain: {
+    summary: 'Count the combinations of coins (unlimited of each kind) that add up to `amount`. Order does not matter: 1 + 2 and 2 + 1 are the same combination.',
+    steps: [
+      '**Avoid counting orders.** Decide coin kinds one at a time: first how many of the last kind, then the next, and so on. Each combination is then produced exactly once.',
+      '**Table over (coins used, amount).** After processing coins i.. (from the right), `dp[a]` is the number of combinations of those coins making a. With no coins, only amount 0 is possible: `dp[0] = 1`.',
+      '**Adding coin i.** A combination for a either uses no coin i (`dp[a]`, the old row) or uses at least one, in which case removing one coin i leaves a combination for `a - coins[i]` that may still use coin i (`nextDP[a - coins[i]]`, the new row). That is why the left-to-right fill reads from `nextDP`.',
+      'Only two rows are kept: `dp` (without coin i) and `nextDP` (with it).',
+    ],
+    example: 'amount 5, coins [1,2,5]: with only 5: one way for 5. Adding 2: amounts 0..5 → 1, 0, 1, 0, 1, 1. Adding 1: 1, 1, 2, 2, 3, 4. Answer 4: 5, 2+2+1, 2+1+1+1, 1×5.',
+    time: 'O(n·amount): n coin kinds × amount cells.',
+    space: 'O(amount): two rows.',
+    watch: ['`nextDP[a]` adds `nextDP[a - coin]` from the same row: more copies of the same coin.'],
+  },
+  patterns: ['DP', 'Unbounded knapsack', 'Counting'],
+  hints: [
+    'Counting with the outer loop over amounts counts orderings (1+2 and 2+1 separately). How do you count combinations instead?',
+    'Process one coin kind at a time, so each combination is built in a fixed order of kinds.',
+    'ways(i, a) = ways(i + 1, a) + ways(i, a − coins[i]): skip this kind, or use one more of it.',
+  ],
+  interview: {
+    clarify: ['Combinations, not permutations? (yes)', 'Amount 0? (1 way: no coins)'],
+    edgeCases: ['amount = 0', 'No combination', 'A single coin equal to the amount'],
+    bruteForce: 'Recursion over how many of each coin: exponential.',
+    optimize: 'Each (coin index, amount) pair is solved once: O(n·amount) time; one 1-D array updated in place (coins outer, amounts inner) uses O(amount) space.',
+    followUps: ['Combination Sum IV (377): counting orderings (swap the loops).', 'Coin Change (322): the fewest coins.'],
+  },
+  complexity: { time: 'O(n·amount)', space: 'O(amount)' },
+  scale: { sizes: [8, 32, 128, 512, 2048], inputs: { amount: (n) => ({ amount: String(n), coins: '[1,2,5,10]' }) } },
+  notes: [
+    { match: 'dp = [0] * (amount + 1)', text: 'Ways to make each amount with no coins yet...' },
+    { match: 'dp[0] = 1', text: '...only 0, one way (take nothing).' },
+    { match: 'for i in range(len(coins) - 1, -1, -1)', text: 'Bring in one coin kind at a time.' },
+    { match: 'nextDP = [0] * (amount + 1)', text: 'Ways using coins i.. (this row).' },
+    { match: 'nextDP[0] = 1', text: 'Amount 0: one way.' },
+    { match: 'for a in range(1, amount + 1)', text: 'Every amount, smallest first.' },
+    { match: 'nextDP[a] = dp[a]', text: 'Ways that use no coin i.' },
+    { match: 'if a - coins[i] >= 0', text: 'Does coin i fit?' },
+    { match: 'nextDP[a] += nextDP[a - coins[i]]', text: 'Plus ways that use at least one coin i (it may be used again).' },
+    { match: 'dp = nextDP', text: 'This row becomes the previous one.' },
+    { match: 'return dp[amount]', text: 'Combinations using all coin kinds.' },
+  ],
+} satisfies ProblemConfig;

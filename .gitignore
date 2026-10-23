@@ -1,0 +1,12 @@
+node_modules
+dist
+# copied from node_modules by scripts/copy-pyodide.mjs
+public/pyodide
+pyodide
+.DS_Store
+*.log
+.env
+.env.*
+.vite
+coverage
+*.local

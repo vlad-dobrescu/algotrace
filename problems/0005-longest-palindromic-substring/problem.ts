@@ -1,0 +1,60 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 5,
+  slug: 'longest-palindromic-substring',
+  title: 'Longest Palindromic Substring',
+  difficulty: 'Medium',
+  category: '1-D Dynamic Programming',
+  driver: 'result = Solution().longestPalindrome(s)',
+  inputs: [{ name: 's', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { s: '"babad"' }, expected: '"bab"' },
+    { label: 'Example 2', args: { s: '"cbbd"' }, expected: '"bb"' },
+    { label: 'Long one', args: { s: '"xabacabay"' }, expected: '"abacaba"' },
+  ],
+  explain: {
+    summary: 'Return the longest substring of `s` that is a palindrome (reads the same forwards and backwards).',
+    steps: [
+      '**Expand around the centre.** Every palindrome mirrors around its centre. Fix a centre and grow outwards while the two ends match; the first mismatch ends that palindrome.',
+      '**Two kinds of centre.** Odd-length palindromes ("aba") are centred on a character: start with `l = r = i`. Even-length ones ("abba") are centred between two characters: start with `l = i`, `r = i + 1`.',
+      '**2n − 1 centres cover every palindrome.** For each, the expansion finds the longest palindrome with that centre; record it if it beats the best so far.',
+      'This is the classic O(n²) approach that needs no DP table; the DP version (`dp[l][r]` = is `s[l..r]` a palindrome) costs O(n²) space.',
+    ],
+    example: '"babad": centre 0 gives "b"; centre 1 grows "a" → "bab" (length 3); centre 2 grows "b" → "aba" (also 3, not longer). The answer is "bab".',
+    time: 'O(n²): 2n − 1 centres, each expanding up to n/2 times.',
+    space: 'O(1) besides the result.',
+    watch: ['`l` and `r` move apart from the centre while the characters match.'],
+  },
+  patterns: ['Expand around centre', 'Two pointers', 'Palindrome'],
+  hints: [
+    'Checking every substring is O(n³). What do all palindromes have in common?',
+    'A centre they mirror around. If you fix the centre, how do you find the longest palindrome with it?',
+    'Expand l and r outwards while s[l] == s[r]. Do it for every character (odd length) and every gap (even length).',
+  ],
+  interview: {
+    clarify: ['Return the substring, not its length? (yes)', 'If two have the same length, any? (yes)'],
+    edgeCases: ['One character', 'All characters equal', 'Even-length answer ("cbbd")'],
+    bruteForce: 'Check every substring with two pointers: O(n³).',
+    optimize: 'Expanding from each of the 2n − 1 centres finds each centre\'s longest palindrome in one sweep: O(n²) time, O(1) space. Manacher\'s algorithm does it in O(n).',
+    followUps: ['Palindromic Substrings (647): count them instead.', 'Longest Palindromic Subsequence (516): DP.'],
+  },
+  complexity: { time: 'O(n²)', space: 'O(1)' },
+  scale: { inputs: { 'all a': (n) => ({ s: JSON.stringify('a'.repeat(n)) }), random: (n, r) => ({ s: gen.string(n, r, 'ab') }) } },
+  notes: [
+    { match: 'res = ""', text: 'The longest palindrome found.' },
+    { match: 'resLen = 0', text: 'Its length.' },
+    { match: 'for i in range(len(s))', text: 'Use each position as a centre.' },
+    { match: 'l, r = i, i', text: 'Odd length: centred on s[i].' },
+    { match: 'while l >= 0 and r < len(s) and s[l] == s[r]', text: 'Inside the string, and the ends still match?' },
+    { match: 'if (r - l + 1) > resLen', text: 'Is s[l..r] longer than the best so far?' },
+    { match: 'res = s[l : r + 1]', text: 'Remember it.' },
+    { match: 'resLen = r - l + 1', text: 'And its length.' },
+    { match: 'l -= 1', text: 'Grow one character to the left...' },
+    { match: 'r += 1', text: '...and one to the right.' },
+    { match: 'l, r = i, i + 1', text: 'Even length: centred between s[i] and s[i + 1].' },
+    { match: 'return res', text: 'Return the result.' },
+  ],
+} satisfies ProblemConfig;

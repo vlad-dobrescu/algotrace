@@ -1,0 +1,61 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 416,
+  slug: 'partition-equal-subset-sum',
+  title: 'Partition Equal Subset Sum',
+  difficulty: 'Medium',
+  category: '1-D Dynamic Programming',
+  driver: 'result = Solution().canPartition(nums)',
+  inputs: [{ name: 'nums', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { nums: '[1,5,11,5]' }, expected: 'true' },
+    { label: 'Example 2', args: { nums: '[1,2,3,5]' }, expected: 'false' },
+    { label: 'Odd total', args: { nums: '[1,2,4]' }, expected: 'false' },
+  ],
+  explain: {
+    summary: 'Can `nums` be split into two groups with equal sums?',
+    steps: [
+      '**Reduce to one target.** The two groups each sum to half the total. So the question is: does some subset sum to `target = total / 2`? An odd total makes it impossible right away.',
+      '**Track every reachable subset sum.** `dp` is the set of sums that some subset of the numbers processed so far can make. Start with `{0}` (the empty subset).',
+      '**Each number doubles the options.** For every reachable sum t, the new number is either left out (t stays reachable) or added (t + nums[i] becomes reachable). `nextDP` collects both.',
+      '**Stop as soon as the target appears.** Building a new set per number avoids adding the same number twice within one round.',
+    ],
+    example: '`[1,5,11,5]`, target 11: from the right, 5 → {0, 5}; 11 → reaches 0 + 11 = 11: `true`.',
+    time: 'O(n·s), s = sum(nums): the set never holds more than s + 1 different sums, and each is handled once per number.',
+    space: 'O(s) for the sets.',
+    watch: ['`dp` is every subset sum reachable with the numbers to the right of i.'],
+  },
+  patterns: ['DP', '0/1 knapsack', 'Subset sum'],
+  hints: [
+    'If the two groups have equal sums, what is each sum?',
+    'Half of the total. So you need a subset with that sum.',
+    'Keep the set of all sums reachable with the numbers seen so far; for each new number, add it to every sum. Check for the target.',
+  ],
+  interview: {
+    clarify: ['Positive integers? (yes)', 'Must every number be used in one of the groups? (yes, they partition the array)'],
+    edgeCases: ['Odd total', 'One number', 'A number larger than half the total'],
+    bruteForce: 'Try all 2ⁿ subsets.',
+    optimize: 'Subset sums are bounded by the total, so tracking reachable sums is O(n·s) instead of O(2ⁿ). A boolean array `dp[s]` filled backwards per number is the classic 0/1 knapsack form.',
+    followUps: ['Bitset trick: `bits |= bits << num` in one big integer.', 'Partition to K Equal Sum Subsets (698).', 'Target Sum (494).'],
+  },
+  complexity: { time: 'O(n·s)', space: 'O(s)' },
+  scale: { inputs: { random: (n, r) => ({ nums: JSON.stringify([...JSON.parse(gen.ints(n - 1, r, 1, 20)) as number[], 1000]) }) }, note: 'One huge number makes the target unreachable, so every number is processed.' },
+  notes: [
+    { match: 'if sum(nums) % 2', text: 'Is the total odd?' },
+    { match: 'return False', text: 'Then two equal halves are impossible.', exact: false },
+    { match: 'dp = set()', text: 'Sums some subset can make so far...' },
+    { match: 'dp.add(0)', text: '...starting with the empty subset.' },
+    { match: 'target = sum(nums) // 2', text: 'Each half must sum to this.' },
+    { match: 'for i in range(len(nums) - 1, -1, -1)', text: 'Consider each number once.' },
+    { match: 'nextDP = set()', text: 'Sums reachable after deciding about nums[i].' },
+    { match: 'for t in dp', text: 'Each sum reachable so far.' },
+    { match: 'if (t + nums[i]) == target', text: 'Does adding nums[i] hit the target?' },
+    { match: 'return True', text: 'One half found; the rest is the other half.' },
+    { match: 'nextDP.add(t + nums[i])', text: 'Take nums[i].' },
+    { match: 'nextDP.add(t)', text: 'Or leave it out.' },
+    { match: 'dp = nextDP', text: 'Move on to the next number.' },
+  ],
+} satisfies ProblemConfig;

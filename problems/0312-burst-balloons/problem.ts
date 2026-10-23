@@ -1,0 +1,63 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 312,
+  slug: 'burst-balloons',
+  title: 'Burst Balloons',
+  difficulty: 'Hard',
+  category: '2-D Dynamic Programming',
+  driver: 'result = Solution().maxCoins(nums)',
+  inputs: [{ name: 'nums', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Small', args: { nums: '[3,1,5]' }, expected: '35' },
+    { label: 'Example 1', args: { nums: '[3,1,5,8]' }, expected: '167' },
+    { label: 'Example 2', args: { nums: '[1,5]' }, expected: '10' },
+  ],
+  explain: {
+    summary: 'Bursting balloon i earns `left × nums[i] × right`, where left and right are its current neighbours (1 past either end). Burst all balloons in the best order and return the most coins.',
+    steps: [
+      '**Thinking about the first burst fails**: after it, the two sides become neighbours, so the subproblems are not independent.',
+      '**Think about the last burst instead.** If balloon i is the last one burst in the range `l..r`, then while the others in the range are burst, i separates the left part from the right part, so they are independent. When i finally bursts, its neighbours are the balloons just outside the range: `nums[l - 1] * nums[i] * nums[r + 1]`.',
+      '**`dfs(l, r)` = best coins for bursting everything in `l..r`**, trying every i as the last balloon: coins for i + `dfs(l, i - 1)` + `dfs(i + 1, r)`.',
+      '**Padding.** `[1] + nums + [1]` adds the imaginary 1-balloons at both ends, so `nums[l - 1]` and `nums[r + 1]` always exist.',
+      '**Memoize** each range in `dp`; there are O(n²) ranges.',
+    ],
+    example: '`[3,1,5]` → padded `[1,3,1,5,1]`. Bursting 1 first (3·1·5 = 15), then 3 (1·3·5 = 15), then 5 (1·5·1 = 5) gives 35, the best. In range terms: 5 is last overall (1·5·1), and before it the range [3,1] is solved with 3 last.',
+    time: 'O(n³): O(n²) ranges, each trying up to n last balloons.',
+    space: 'O(n²) for the memo.',
+    watch: ['Each call is a range l..r; repeated ranges come straight from `dp`.'],
+  },
+  patterns: ['DP', 'Interval DP', 'Memoization'],
+  hints: [
+    'If you choose which balloon to burst first, why are the remaining subproblems hard to combine?',
+    'Its neighbours become adjacent, so the left and right parts interact. What if you choose which balloon bursts last instead?',
+    'For the range l..r with i burst last, i\'s neighbours are nums[l−1] and nums[r+1]; the two sides are independent subproblems. Memoize over (l, r).',
+  ],
+  interview: {
+    clarify: ['Out-of-range neighbours count as 1? (yes)', 'Range of n? (up to 300, so O(n³) is fine)'],
+    edgeCases: ['One balloon', 'Zeros in nums', 'All equal values'],
+    bruteForce: 'Try every burst order: O(n!).',
+    optimize: 'Choosing the last balloon splits the range into independent intervals: interval DP over O(n²) ranges with O(n) choices each, O(n³).',
+    followUps: ['Bottom-up by increasing range length.', 'Minimum Cost to Merge Stones (1000), Minimum Score Triangulation (1039): the same interval DP.'],
+  },
+  complexity: { time: 'O(n³)', space: 'O(n²)' },
+  scale: { sizes: [2, 4, 6, 8, 12], inputs: { random: (n, r) => ({ nums: gen.ints(n, r, 1, 9) }) } },
+  view: { callLabel: { dfs: '{l}..{r}' } },
+  notes: [
+    { match: 'nums = [1] + nums + [1]', text: 'Pad with the imaginary 1-balloons at both ends.' },
+    { match: 'dp = {}', text: '(l, r) -> most coins from bursting every balloon in l..r.' },
+    { match: 'def dfs(l, r)', text: 'Best coins for the range l..r, with l − 1 and r + 1 still standing.' },
+    { match: 'if l > r', text: 'Empty range?' },
+    { match: 'return 0', text: 'Nothing to burst.' },
+    { match: 'if (l, r) in dp', text: 'Solved this range already?' },
+    { match: 'return dp[(l, r)]', text: 'Reuse it.', exact: false },
+    { match: 'dp[(l, r)] = 0', text: 'Start the best at 0.' },
+    { match: 'for i in range(l, r + 1)', text: 'Try each balloon as the last one burst in this range.' },
+    { match: 'coins = nums[l - 1] * nums[i] * nums[r + 1]', text: 'Burst last, its neighbours are the balloons just outside the range.' },
+    { match: 'coins += dfs(l, i - 1) + dfs(i + 1, r)', text: 'Plus the best for the independent left and right parts.' },
+    { match: 'dp[(l, r)] = max(dp[(l, r)], coins)', text: 'Keep the best choice.' },
+    { match: 'return dfs(1, len(nums) - 2)', text: 'The whole original range (without the padding).' },
+  ],
+} satisfies ProblemConfig;

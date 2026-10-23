@@ -1,0 +1,60 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 72,
+  slug: 'edit-distance',
+  title: 'Edit Distance',
+  difficulty: 'Medium',
+  category: '2-D Dynamic Programming',
+  driver: 'result = Solution().minDistance(word1, word2)',
+  inputs: [{ name: 'word1', kind: 'value' }, { name: 'word2', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { word1: '"horse"', word2: '"ros"' }, expected: '3' },
+    { label: 'Example 2', args: { word1: '"intention"', word2: '"execution"' }, expected: '5' },
+    { label: 'Empty', args: { word1: '""', word2: '"ab"' }, expected: '2' },
+  ],
+  explain: {
+    summary: 'Return the minimum number of single-character edits (insert, delete or replace) that turn `word1` into `word2`. This is the *edit distance* (Levenshtein distance).',
+    steps: [
+      '**Suffix table.** `dp[i][j]` is the edit distance between `word1[i:]` and `word2[j:]`.',
+      '**Base cases.** If word1 is used up, insert the remaining `len(word2) - j` characters; if word2 is used up, delete the remaining `len(word1) - i`.',
+      '**Equal first characters cost nothing**: `dp[i][j] = dp[i + 1][j + 1]`.',
+      '**Otherwise pay 1 for the best of three edits.** Delete `word1[i]` → `dp[i + 1][j]`. Insert `word2[j]` in front → `dp[i][j + 1]` (word2\'s character is now matched). Replace `word1[i]` by `word2[j]` → `dp[i + 1][j + 1]`.',
+      '**Fill from the bottom-right**; the answer is `dp[0][0]`.',
+    ],
+    example: '"horse" → "ros": replace h by r (rorse), delete r (rose), delete e (ros): 3 edits, and the table confirms none of the shorter combinations works.',
+    time: 'O(m·n): one constant-time step per cell.',
+    space: 'O(m·n) for the table (two rows are enough).',
+    watch: ['On a mismatch, a cell is 1 + the smallest of its right, lower and diagonal neighbours.'],
+  },
+  patterns: ['DP', 'Grid DP', 'Two strings'],
+  hints: [
+    'Look at the first characters. If they are equal, what is left?',
+    'If not, the first edit is a delete, an insert or a replace. Each leaves a smaller pair of suffixes.',
+    'dp[i][j] = dp[i+1][j+1] on a match, else 1 + min(dp[i+1][j], dp[i][j+1], dp[i+1][j+1]); the last row and column count the remaining characters.',
+  ],
+  interview: {
+    clarify: ['All three operations cost 1? (yes)', 'Empty strings? (allowed)'],
+    edgeCases: ['One word empty', 'Equal words (0)', 'No common characters (the longer length)'],
+    bruteForce: 'Recursion trying all three edits at every mismatch: O(3^(m+n)).',
+    optimize: 'Only (m + 1)(n + 1) suffix pairs exist, each solved once: O(m·n). Keep two rows for O(n) space.',
+    followUps: ['Return the sequence of edits.', 'One Edit Distance (161).', 'Different costs per operation.'],
+  },
+  complexity: { time: 'O(m·n)', space: 'O(m·n)' },
+  scale: { sizes: [4, 8, 16, 32, 64], inputs: { random: (n, r) => ({ word1: gen.string(n, r, 'abc'), word2: gen.string(n, r, 'abc') }) } },
+  notes: [
+    { match: 'dp = [[float("inf")]', text: 'dp[i][j] = edits to turn word1[i:] into word2[j:].' },
+    { match: 'for j in range(len(word2) + 1)', text: 'Bottom row: word1 is used up...' },
+    { match: 'dp[len(word1)][j] = len(word2) - j', text: '...so insert what is left of word2.' },
+    { match: 'for i in range(len(word1) + 1)', text: 'Last column: word2 is used up...' },
+    { match: 'dp[i][len(word2)] = len(word1) - i', text: '...so delete what is left of word1.' },
+    { match: 'for i in range(len(word1) - 1, -1, -1)', text: 'Rows from the bottom...' },
+    { match: 'for j in range(len(word2) - 1, -1, -1)', text: '...cells from the right.' },
+    { match: 'if word1[i] == word2[j]', text: 'Do the first characters already match?' },
+    { match: 'dp[i][j] = dp[i + 1][j + 1]', text: 'No edit needed for them.' },
+    { match: 'dp[i][j] = 1 + min(', text: 'One edit, then the best of delete (below), insert (right) or replace (diagonal).' },
+    { match: 'return dp[0][0]', text: 'Edits for the whole words.' },
+  ],
+} satisfies ProblemConfig;

@@ -1,0 +1,66 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+const tree = (n: number, rand: () => number) => JSON.stringify(Array.from({ length: n - 1 }, (_, i) => [Math.floor(rand() * (i + 1)), i + 1]));
+
+export default {
+  id: 261,
+  slug: 'graph-valid-tree',
+  title: 'Graph Valid Tree',
+  difficulty: 'Medium',
+  category: 'Graphs',
+  driver: 'result = Solution().validTree(n, edges)',
+  inputs: [{ name: 'n', kind: 'value' }, { name: 'edges', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { n: '5', edges: '[[0,1],[0,2],[0,3],[1,4]]' }, expected: 'true' },
+    { label: 'Example 2', args: { n: '5', edges: '[[0,1],[1,2],[2,3],[1,3],[1,4]]' }, expected: 'false' },
+    { label: 'Disconnected', args: { n: '4', edges: '[[0,1],[2,3]]' }, expected: 'false' },
+  ],
+  explain: {
+    summary: 'Given nodes 0..n−1 and undirected edges, decide whether they form a valid *tree*: connected, with no cycles.',
+    steps: [
+      '**Two conditions.** A tree has no cycle and is connected. One DFS from node 0 checks both.',
+      '**No cycle.** Walk the graph; reaching a node that is already visited means a second path to it, i.e. a cycle.',
+      '**Ignore the edge you came in on.** In an undirected graph every edge appears in both adjacency lists, so from node i the parent `prev` is always a neighbour. Skipping it avoids a false cycle.',
+      '**Connected.** After the DFS, every node must have been visited: `n == len(visit)`.',
+      'The adjacency dict stores each edge in both directions because the graph is undirected.',
+    ],
+    example: 'Example 2: 0 → 1 → 2 → 3 → back to 1 through edge [1,3]. Node 1 is already visited and is not 3\'s parent: cycle, `false`.',
+    time: 'O(V + E): each node and edge is handled a constant number of times.',
+    space: 'O(V + E) for the adjacency lists, plus O(V) for `visit` and recursion.',
+    watch: ['`prev` is the node we came from; a visited node that is not `prev` means a cycle.'],
+  },
+  patterns: ['DFS', 'Cycle detection', 'Connectivity'],
+  hints: [
+    'What two properties make a graph a tree?',
+    'Connected and acyclic. (Equivalently: connected with exactly n − 1 edges.)',
+    'DFS from 0 passing the parent along; a visited non-parent neighbour is a cycle. Then check that all n nodes were reached.',
+  ],
+  interview: {
+    clarify: ['Undirected edges, no duplicates? (yes)', 'n = 1 with no edges? (a valid tree)'],
+    edgeCases: ['Single node', 'n − 1 edges but disconnected and with a cycle', 'No edges with n > 1'],
+    bruteForce: 'Check connectivity and cycles with separate traversals: still O(V + E), just more code.',
+    optimize: 'Shortcut: a tree has exactly n − 1 edges; if so, only connectivity needs checking. Union-find also works: any union that fails means a cycle.',
+    followUps: ['Number of Connected Components (323).', 'Redundant Connection (684).'],
+  },
+  complexity: { time: 'O(V + E)', space: 'O(V + E)' },
+  scale: { inputs: { tree: (n, r) => ({ n: String(n), edges: tree(n, r) }) } },
+  notes: [
+    { match: 'if not n', text: 'No nodes?' },
+    { match: 'return True', text: 'Trivially a tree.', exact: false },
+    { match: 'adj = {i: [] for', text: 'Node -> its neighbours.' },
+    { match: 'for n1, n2 in edges', text: 'Each undirected edge...' },
+    { match: 'adj[n1].append(n2)', text: '...goes into both lists.' },
+    { match: 'adj[n2].append(n1)', text: 'The other direction.' },
+    { match: 'visit = set()', text: 'Nodes reached so far.' },
+    { match: 'def dfs(i, prev)', text: 'Explore from i, having arrived from prev; False on a cycle.' },
+    { match: 'if i in visit', text: 'Reached a second time?' },
+    { match: 'return False', text: 'Two paths to the same node: a cycle.' },
+    { match: 'visit.add(i)', text: 'Mark i reached.' },
+    { match: 'for j in adj[i]', text: 'Each neighbour.' },
+    { match: 'if j == prev', text: 'The node we came from?' },
+    { match: 'continue', text: 'Do not go straight back along the same edge.' },
+    { match: 'if not dfs(j, i)', text: 'Was a cycle found below j?' },
+    { match: 'return dfs(0, -1) and n == len(visit)', text: 'No cycle, and every node reached?' },
+  ],
+} satisfies ProblemConfig;

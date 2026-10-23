@@ -1,0 +1,61 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 90,
+  slug: 'subsets-ii',
+  title: 'Subsets II',
+  difficulty: 'Medium',
+  category: 'Backtracking',
+  driver: 'result = Solution().subsetsWithDup(nums)',
+  inputs: [{ name: 'nums', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { nums: '[1,2,2]' }, expected: '[[1,2,2],[1,2],[1],[2,2],[2],[]]' },
+    { label: 'Example 2', args: { nums: '[0]' }, expected: '[[0],[]]' },
+  ],
+  explain: {
+    summary: 'Return every subset of `nums`, which may contain duplicates, without listing the same subset twice.',
+    steps: [
+      '**Sort first**, so copies of a value are adjacent.',
+      '**Same include/exclude tree as Subsets (78), with one change.** Including `nums[i]` works as before.',
+      '**Excluding a value excludes all its copies.** If you skip the first 2 but take the second 2, you get the same subsets as taking the first and skipping the second. So when skipping, jump `i` past every copy of the value, and the "skip" branch never takes this value at all.',
+      'The include branch can still take several copies, one level at a time, so `[2,2]` is produced exactly once.',
+    ],
+    example: '`[1,2,2]`: with 1 → with first 2 → with second 2: `[1,2,2]`, without it: `[1,2]`. Skipping the first 2 skips both: `[1]`. Then the same without 1: `[2,2]`, `[2]`, `[]`.',
+    time: 'O(n·2ⁿ): at most 2ⁿ subsets, each copied in O(n).',
+    space: 'O(n) for the recursion and `subset`, besides the output.',
+    watch: ['On the skip branch, `i` jumps past every copy of the value.'],
+  },
+  patterns: ['Backtracking', 'Sorting', 'Duplicate skipping'],
+  hints: [
+    'Run the Subsets (78) approach on `[1,2,2]`. Which subsets repeat, and why?',
+    '`[1,2]` appears twice, once for each 2. The decisions "take the first 2, skip the second" and the reverse are the same.',
+    'Sort, and when you decide to skip a value, skip all its copies.',
+  ],
+  interview: {
+    clarify: ['Any output order? (yes)', 'Values can repeat? (yes)'],
+    edgeCases: ['All elements equal', 'No duplicates (same as Subsets)'],
+    bruteForce: 'Generate all 2ⁿ subsets and deduplicate with a set of sorted tuples: wasteful when there are many copies.',
+    optimize: 'After sorting, skipping all copies on the exclude branch generates each distinct subset exactly once.',
+    followUps: ['Combination Sum II (40): the same skip rule in a loop form.', 'Permutations II (47).'],
+  },
+  complexity: { time: 'O(n·2ⁿ)', space: 'O(n)' },
+  scale: { sizes: [2, 4, 6, 8, 10], inputs: { random: (n, r) => ({ nums: gen.ints(n, r, 1, 4) }) } },
+  view: { callLabel: { backtrack: '{subset}' } },
+  notes: [
+    { match: 'res = []', text: 'Every distinct subset.' },
+    { match: 'nums.sort()', text: 'Sort so copies of a value are adjacent.' },
+    { match: 'def backtrack(i, subset)', text: 'Decide nums[i:] given the chosen `subset`.' },
+    { match: 'if i == len(nums)', text: 'Everything decided?' },
+    { match: 'res.append(subset[::])', text: 'Record a copy (`[::]` slices the whole list).' },
+    { match: 'return', text: 'This leaf is done.', exact: true },
+    { match: 'subset.append(nums[i])', text: 'Include nums[i].' },
+    { match: 'backtrack(i + 1, subset)', text: 'Decide the rest.' },
+    { match: 'subset.pop()', text: 'Undo the inclusion.' },
+    { match: 'while i + 1 < len(nums) and nums[i] == nums[i + 1]', text: 'Is the next element a copy of this value?' },
+    { match: 'i += 1', text: 'Skip it too: excluding a value excludes all its copies.' },
+    { match: 'backtrack(0, [])', text: 'Start with the empty subset.' },
+    { match: 'return res', text: 'All distinct subsets.' },
+  ],
+} satisfies ProblemConfig;

@@ -1,0 +1,60 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 19,
+  slug: 'remove-nth-node-from-end-of-list',
+  title: 'Remove Nth Node From End of List',
+  difficulty: 'Medium',
+  category: 'Linked List',
+  driver: 'result = Solution().removeNthFromEnd(head, n)',
+  inputs: [{ name: 'head', kind: 'linkedList' }, { name: 'n', kind: 'value' }],
+  output: 'linkedList',
+  examples: [
+    { label: 'Example 1', args: { head: '[1,2,3,4,5]', n: '2' }, expected: '[1,2,3,5]' },
+    { label: 'Example 2', args: { head: '[1]', n: '1' }, expected: '[]' },
+    { label: 'Example 3', args: { head: '[1,2]', n: '1' }, expected: '[1]' },
+    { label: 'Remove the head', args: { head: '[1,2,3]', n: '3' }, expected: '[2,3]' },
+  ],
+  explain: {
+    summary: 'Remove the n-th node counted from the end of the list, in one pass, and return the head.',
+    steps: [
+      '**To delete a node you need the node before it**, so that you can skip over it: `left.next = left.next.next`.',
+      '**A gap of n.** Move `right` n nodes ahead first. Then move `left` and `right` together; when `right` falls off the end (`None`), `left` is n + 1 nodes behind it, which is exactly the node before the n-th from the end.',
+      '**A dummy node handles deleting the head.** `left` starts at a dummy placed before `head`, so even when the head itself must go, there is a node before it. `ListNode(0, head)` creates a node with value 0 whose `next` is `head`.',
+      'Return `dummy.next`, which is the new head if the old one was removed.',
+    ],
+    example: '`1→2→3→4→5`, n = 2: right moves to 3. Then both step until right is `None`: left ends at 3. Skip 4: `1→2→3→5`.',
+    time: 'O(L): one pass (L = list length).',
+    space: 'O(1).',
+    watch: ['`right` stays n nodes ahead of the node after `left`.'],
+  },
+  patterns: ['Two pointers', 'Dummy node', 'Linked list'],
+  hints: [
+    'With two passes you could count the length first. How do you find "n from the end" in one pass?',
+    'Two pointers with a fixed gap between them.',
+    'Advance one pointer n steps, then move both until the first reaches the end. Start the slow one at a dummy node so you land on the node before the target.',
+  ],
+  interview: {
+    clarify: ['Is n always valid (1 ≤ n ≤ length)? (yes)', 'One pass required? (follow-up)'],
+    edgeCases: ['Removing the head (n = length)', 'Removing the tail (n = 1)', 'A one-node list'],
+    bruteForce: 'Count the length L, then walk L − n nodes and delete: two passes, still O(L).',
+    optimize: 'A gap of n between two pointers finds the node in one pass; the dummy node removes the head special case.',
+    followUps: ['Middle of the Linked List (876): fast/slow pointers.'],
+  },
+  complexity: { time: 'O(L)', space: 'O(1)' },
+  scale: { inputs: { list: (n, r) => ({ head: gen.ints(n, r), n: '1' }) } },
+  notes: [
+    { match: 'dummy = ListNode(0, head)', text: 'A node before the head, so the head can be deleted like any other node.' },
+    { match: 'left = dummy', text: '`left` will stop just before the node to delete.' },
+    { match: 'right = head', text: '`right` runs ahead.' },
+    { match: 'while n > 0', text: 'Put n nodes between them.' },
+    { match: 'right = right.next', text: 'Move right forward.' },
+    { match: 'n -= 1', text: 'One step done.' },
+    { match: 'while right:', text: 'Until right falls off the end.' },
+    { match: 'left = left.next', text: 'Both advance together...' },
+    { match: 'right = right.next', text: '...keeping the gap.' },
+    { match: 'left.next = left.next.next', text: 'Skip the n-th node from the end.' },
+    { match: 'return dummy.next', text: 'The (possibly new) head.' },
+  ],
+} satisfies ProblemConfig;

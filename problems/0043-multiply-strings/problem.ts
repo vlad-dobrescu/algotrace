@@ -1,0 +1,65 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+const num = (n: number, rand: () => number) => JSON.stringify(String(1 + Math.floor(rand() * 9)) + Array.from({ length: n - 1 }, () => Math.floor(rand() * 10)).join(''));
+
+export default {
+  id: 43,
+  slug: 'multiply-strings',
+  title: 'Multiply Strings',
+  difficulty: 'Medium',
+  category: 'Math & Geometry',
+  driver: 'result = Solution().multiply(num1, num2)',
+  inputs: [{ name: 'num1', kind: 'value' }, { name: 'num2', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { num1: '"2"', num2: '"3"' }, expected: '"6"' },
+    { label: 'Example 2', args: { num1: '"123"', num2: '"456"' }, expected: '"56088"' },
+    { label: 'Zero', args: { num1: '"0"', num2: '"52"' }, expected: '"0"' },
+  ],
+  explain: {
+    summary: 'Multiply two non-negative integers given as decimal strings and return the product as a string, without converting the whole strings to integers.',
+    steps: [
+      '**Long multiplication.** Multiply every digit of num1 by every digit of num2. Counting positions from the ones digit (after reversing), digit i1 times digit i2 lands in position `i1 + i2` of the product.',
+      '**The product has at most `len(num1) + len(num2)` digits**, so `res` has that many slots.',
+      '**Carry immediately.** After adding a digit product to `res[i1 + i2]`, move everything above 9 into the next position (`// 10` carries, `% 10` keeps the digit).',
+      '**Strip leading zeros.** Reverse back, skip zeros at the front, and join the digits (`map(str, ...)` turns each into a string).',
+      'If either number is "0", the answer is "0" directly.',
+    ],
+    example: '"123" × "456": reversed "321" × "654". 3 × 6 = 18 → position 0 keeps 8, carries 1; ... after all nine digit products, `res` read backwards is 56088.',
+    time: 'O(m·n): every pair of digits is multiplied once.',
+    space: 'O(m + n) for the result digits.',
+    watch: ['`res[i1 + i2]` collects the products for one position; the carry moves to the next.'],
+  },
+  patterns: ['Math', 'Simulation', 'Carry'],
+  hints: [
+    'How do you multiply two numbers on paper?',
+    'Digit by digit with carries. Where does the product of digit i (from the right) of one number and digit j of the other go?',
+    'At position i + j. Accumulate into an array of length m + n, carrying as you go, then strip leading zeros.',
+  ],
+  interview: {
+    clarify: ['No big-integer conversion? (yes)', 'Leading zeros in the input? (none, except "0")'],
+    edgeCases: ['One of them is "0"', 'Single digits', 'A product that does not need the full m + n digits'],
+    bruteForce: '`str(int(num1) * int(num2))` breaks the rules (and would overflow in fixed-width languages).',
+    optimize: 'Schoolbook multiplication into position i + j is O(m·n); Karatsuba gets O(n^1.585) for huge inputs.',
+    followUps: ['Add Strings (415).', 'Plus One (66).'],
+  },
+  complexity: { time: 'O(m·n)', space: 'O(m + n)' },
+  scale: { sizes: [2, 4, 8, 16, 32], inputs: { random: (n, r) => ({ num1: num(n, r), num2: num(n, r) }) } },
+  notes: [
+    { match: 'if "0" in [num1, num2]', text: 'Is either number zero?' },
+    { match: 'return "0"', text: 'Then the product is 0.' },
+    { match: 'res = [0] * (len(num1) + len(num2))', text: 'Digits of the product, ones digit first; it has at most m + n digits.' },
+    { match: 'num1, num2 = num1[::-1], num2[::-1]', text: 'Reverse both so index 0 is the ones digit.' },
+    { match: 'for i1 in range(len(num1))', text: 'Each digit of num1...' },
+    { match: 'for i2 in range(len(num2))', text: '...times each digit of num2.' },
+    { match: 'digit = int(num1[i1]) * int(num2[i2])', text: 'Product of the two digits.' },
+    { match: 'res[i1 + i2] += digit', text: 'It belongs at position i1 + i2.' },
+    { match: 'res[i1 + i2 + 1] += res[i1 + i2] // 10', text: 'Carry the tens to the next position.' },
+    { match: 'res[i1 + i2] = res[i1 + i2] % 10', text: 'Keep only the ones digit here.' },
+    { match: 'res, beg = res[::-1], 0', text: 'Most significant digit first; find where the number starts.' },
+    { match: 'while beg < len(res) and res[beg] == 0', text: 'A leading zero?' },
+    { match: 'beg += 1', text: 'Skip it.' },
+    { match: 'res = map(str, res[beg:])', text: 'Turn the digits into strings.' },
+    { match: 'return "".join(res)', text: 'Glue them into the product.' },
+  ],
+} satisfies ProblemConfig;

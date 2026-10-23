@@ -1,0 +1,67 @@
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+const matrix = (n: number, rand: () => number) => JSON.stringify(Array.from({ length: n }, () => Array.from({ length: n }, () => Math.floor(rand() * 20))));
+
+export default {
+  id: 329,
+  slug: 'longest-increasing-path-in-a-matrix',
+  title: 'Longest Increasing Path in a Matrix',
+  difficulty: 'Hard',
+  category: '2-D Dynamic Programming',
+  driver: 'result = Solution().longestIncreasingPath(matrix)',
+  inputs: [{ name: 'matrix', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { matrix: '[[9,9,4],[6,6,8],[2,1,1]]' }, expected: '4' },
+    { label: 'Example 2', args: { matrix: '[[3,4,5],[3,2,6],[2,2,1]]' }, expected: '4' },
+    { label: 'Example 3', args: { matrix: '[[1]]' }, expected: '1' },
+  ],
+  explain: {
+    summary: 'Return the length of the longest path in the matrix that strictly increases at every step, moving up, down, left or right.',
+    steps: [
+      '**`dfs(r, c)` is the longest increasing path starting at (r, c).** It is 1 plus the best among neighbours with a larger value.',
+      '**No cycles, so memoization works.** Values strictly increase along a path, so a path can never come back to a cell. Each cell\'s answer is therefore fixed and can be cached in `dp` the first time it is computed.',
+      '**`prevVal` enforces "strictly larger"**: a neighbour whose value is ≤ the current one returns 0, as do cells off the grid. The first call per cell passes -1 so any value is allowed.',
+      '**Try every cell as a start**; the answer is the largest cached value.',
+    ],
+    example: 'Example 1: from 1 at (2,1): 1 → 2 (2,0) → 6 (1,0) → 9 (0,0): length 4. Every cell is solved once; later starts reuse the cached lengths.',
+    time: 'O(m·n): each cell is computed once, with four neighbour checks.',
+    space: 'O(m·n) for the memo and the recursion depth.',
+    watch: ['Numbers under the cells are the cached path lengths in `dp`.'],
+  },
+  patterns: ['DFS', 'Memoization', 'Grid DP'],
+  hints: [
+    'DFS from every cell finds the answer but repeats work. Is the longest path from a cell always the same?',
+    'Yes: paths only go uphill, so they cannot loop back. Cache each cell\'s result.',
+    'dfs(r, c) = 1 + max(dfs(neighbour)) over neighbours with a bigger value; memoize on (r, c).',
+  ],
+  interview: {
+    clarify: ['Strictly increasing? (yes)', 'Diagonal moves? (no)'],
+    edgeCases: ['All equal values (1)', 'One cell', 'A snake-shaped increasing path'],
+    bruteForce: 'DFS from every cell without caching: exponential in the worst case.',
+    optimize: 'The "increasing" rule makes the graph acyclic, so memoized DFS computes each cell once: O(m·n). A topological sort by values (peeling cells with no smaller neighbour) also works.',
+    followUps: ['Return the path itself.', 'Number of Increasing Paths in a Grid (2328).'],
+  },
+  complexity: { time: 'O(m·n)', space: 'O(m·n)' },
+  scale: { sizes: [2, 4, 6, 8, 12], inputs: { random: (n, r) => ({ matrix: matrix(n, r) }) } },
+  notes: [
+    { match: 'ROWS, COLS = len(matrix)', text: 'Matrix size.' },
+    { match: 'dp = {}', text: '(r, c) -> longest increasing path starting there.' },
+    { match: 'def dfs(r, c, prevVal)', text: 'Longest path starting at (r, c), if it is bigger than prevVal.' },
+    { match: 'if r < 0 or r == ROWS', text: 'Off the grid, or not bigger than the cell we came from?' },
+    { match: 'return 0', text: 'Cannot step here.' },
+    { match: 'if (r, c) in dp', text: 'Solved this cell already?' },
+    { match: 'return dp[(r, c)]', text: 'Reuse it.' },
+    { match: 'res = 1', text: 'The cell alone is a path of length 1.' },
+    { match: 'res = max(res, 1 + dfs(r + 1, c', text: 'Continue down...' },
+    { match: 'res = max(res, 1 + dfs(r - 1, c', text: '...up...' },
+    { match: 'res = max(res, 1 + dfs(r, c + 1', text: '...right...' },
+    { match: 'res = max(res, 1 + dfs(r, c - 1', text: '...or left, if bigger.' },
+    { match: 'dp[(r, c)] = res', text: 'Cache the answer for this cell.' },
+    { match: 'return res', text: 'Return it.' },
+    { match: 'for r in range(ROWS)', text: 'Start from every cell...' },
+    { match: 'for c in range(COLS)', text: '...in every column.' },
+    { match: 'dfs(r, c, -1)', text: '-1 lets any value start a path.' },
+    { match: 'return max(dp.values())', text: 'The longest of all.' },
+  ],
+} satisfies ProblemConfig;

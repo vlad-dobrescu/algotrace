@@ -1,0 +1,62 @@
+import { gen } from '../../src/core/gen.ts';
+import type { ProblemConfig } from '../../src/core/problem.ts';
+
+export default {
+  id: 42,
+  slug: 'trapping-rain-water',
+  title: 'Trapping Rain Water',
+  difficulty: 'Hard',
+  category: 'Two Pointers',
+  driver: 'result = Solution().trap(height)',
+  inputs: [{ name: 'height', kind: 'value' }],
+  output: 'value',
+  examples: [
+    { label: 'Example 1', args: { height: '[0,1,0,2,1,0,1,3,2,1,2,1]' }, expected: '6' },
+    { label: 'Example 2', args: { height: '[4,2,0,3,2,5]' }, expected: '9' },
+  ],
+  explain: {
+    summary: '`height` is an elevation map of bars of width 1. Return how many units of rain water stay trapped between the bars.',
+    steps: [
+      '**Water above one bar.** Bar i holds `min(highest bar to its left, highest bar to its right) - height[i]` units (never negative, since the maxima include the bar itself). The lower of the two walls decides the level.',
+      '**Two pointers instead of two arrays.** `leftMax` is the highest bar in `height[0..l]` and `rightMax` the highest in `height[r..n-1]`.',
+      '**Move the side with the lower max.** If `leftMax < rightMax`, the bar at `l + 1` has a right wall of at least `rightMax` (bars further right can only add height), so its level is decided by `leftMax` alone. Step `l`, update `leftMax`, and add `leftMax - height[l]`.',
+      '**Otherwise do the mirror image on the right.** The pointers meet at the tallest bar, which holds no water.',
+    ],
+    example: 'For `[4,2,0,3,2,5]`: leftMax 4 < rightMax 5, so walk left: bar 2 holds 4−2 = 2, bar 0 holds 4, bar 3 holds 1, bar 2 holds 2. Total 9; the pointers meet at the 5.',
+    time: 'O(n): each step moves one pointer (n = len(height)).',
+    space: 'O(1): two maxima instead of the prefix/suffix max arrays (which would be O(n)).',
+    watch: ['Water is only added on the side whose max is lower: that side\'s level is already certain.'],
+  },
+  patterns: ['Two pointers', 'Prefix max'],
+  hints: [
+    'Think about one bar at a time: how high can water rise above it?',
+    'Up to the lower of the tallest bar on its left and the tallest bar on its right.',
+    'Precomputing both maxima for every index gives O(n) time and O(n) space. Can two pointers know enough?',
+    'When `leftMax < rightMax`, the next bar on the left is limited by `leftMax` for sure: process it and move left; otherwise process the right.',
+  ],
+  interview: {
+    clarify: ['Bars have width 1? (yes)', 'Can heights be 0? (yes)', 'Empty input? (return 0)'],
+    edgeCases: ['Fewer than 3 bars (no water)', 'Strictly increasing or decreasing heights (no water)', 'A flat plateau between two walls'],
+    bruteForce: 'For each bar, scan left and right for the maxima: O(n²).',
+    optimize: 'Prefix and suffix max arrays make each bar O(1): O(n) time, O(n) space. Two pointers only need the max on the side that is lower, so O(1) space.',
+    followUps: ['A monotonic stack solution computes water layer by layer.', 'Trapping Rain Water II (407): 2-D, with a heap.'],
+  },
+  complexity: { time: 'O(n)', space: 'O(1)' },
+  scale: { inputs: { random: (n, r) => ({ height: gen.ints(n, r, 0, 10) }) } },
+  notes: [
+    { match: 'if not height', text: 'No bars?' },
+    { match: 'return 0', text: 'No bars, no water.' },
+    { match: 'l, r = 0, len(height) - 1', text: 'One pointer at each end.' },
+    { match: 'leftMax, rightMax = height[l], height[r]', text: 'Tallest bar seen from each side so far.' },
+    { match: 'res = 0', text: 'Water collected so far.' },
+    { match: 'while l < r', text: 'Until the pointers meet (at the tallest bar).' },
+    { match: 'if leftMax < rightMax', text: 'Is the left wall the lower one? Then it decides the level on the left.' },
+    { match: 'l += 1', text: 'Process the next bar on the left.' },
+    { match: 'leftMax = max(leftMax, height[l])', text: 'This bar may be the new left wall.' },
+    { match: 'res += leftMax - height[l]', text: 'Water above it: left wall minus its height (0 if it is the wall).' },
+    { match: 'r -= 1', text: 'Process the next bar on the right.' },
+    { match: 'rightMax = max(rightMax, height[r])', text: 'This bar may be the new right wall.' },
+    { match: 'res += rightMax - height[r]', text: 'Water above it: right wall minus its height.' },
+    { match: 'return res', text: 'Total trapped water.' },
+  ],
+} satisfies ProblemConfig;

@@ -1,0 +1,46 @@
+{
+  "name": "leetcode-visualizer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/copy-pyodide.mjs && vite",
+    "build": "node scripts/copy-pyodide.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning scripts/check-problems.ts",
+    "trace": "node --disable-warning=ExperimentalWarning scripts/trace.ts",
+    "test:unit": "node --disable-warning=ExperimentalWarning --test 'tests/*.test.ts'",
+    "check": "npm run typecheck && npm run test:unit && npm test && npm run build"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/language": "6.11.3",
+    "@codemirror/state": "6.7.5",
+    "@codemirror/view": "6.43.12",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@fontsource-variable/martian-mono": "5.3.0",
+    "@lezer/highlight": "1.2.1",
+    "motion": "13.5.1",
+    "pyodide": "314.0.7",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.3.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.1"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vlad-dobrescu/dsa-visualizer.git"
+  }
+}
