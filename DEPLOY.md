@@ -33,7 +33,7 @@ the build all pass.
    ```
 
 5. Push anything to `main` (or re-run the latest CI run). The deploy job creates the
-   `dsa-visualizer` Pages project and publishes it at `https://dsa-visualizer.pages.dev`.
+   `dsa-visualizer` Pages project and publishes it. **Live at https://dsa-visualizer-8pa.pages.dev** (`dsa-visualizer.pages.dev` was already taken by someone else, so Cloudflare added a suffix; a custom domain removes it).
 
 ## After that
 
