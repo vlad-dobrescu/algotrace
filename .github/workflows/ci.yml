@@ -36,7 +36,7 @@ jobs:
           retention-days: 7
 
   # Cloudflare Pages. Off until the repo has the CLOUDFLARE_ACCOUNT_ID variable and the
-  # CLOUDFLARE_API_TOKEN secret (see DEPLOY.md). main → production; a pull request → a preview URL.
+  # CLOUDFLARE_API_TOKEN secret (see DEPLOY.md); the dsa-visualizer Pages project already exists. main → production; a pull request → a preview URL.
   deploy:
     needs: check
     if: vars.CLOUDFLARE_ACCOUNT_ID != '' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -52,13 +52,6 @@ jobs:
         with:
           name: dist
           path: dist
-      - name: Create the Pages project (first deploy only)
-        continue-on-error: true
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages project create dsa-visualizer --production-branch=main
       - id: deploy
         uses: cloudflare/wrangler-action@v4
         with:

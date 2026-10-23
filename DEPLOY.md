@@ -32,8 +32,8 @@ the build all pass.
    gh variable set CLOUDFLARE_ACCOUNT_ID -R vlad-dobrescu/dsa-visualizer --body "<account id>"
    ```
 
-5. Push anything to `main` (or re-run the latest CI run). The deploy job creates the
-   `dsa-visualizer` Pages project and publishes it. **Live at https://dsa-visualizer-8pa.pages.dev** (`dsa-visualizer.pages.dev` was already taken by someone else, so Cloudflare added a suffix; a custom domain removes it).
+5. Push anything to `main` (or re-run the latest CI run). The `dsa-visualizer` Pages project was created on the first deploy
+   (to recreate it: `npx wrangler pages project create dsa-visualizer --production-branch=main`), and every deploy publishes to it. **Live at https://dsa-visualizer-8pa.pages.dev** (`dsa-visualizer.pages.dev` was already taken by someone else, so Cloudflare added a suffix; a custom domain removes it).
 
 ## After that
 
