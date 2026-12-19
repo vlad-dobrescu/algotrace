@@ -1,6 +1,6 @@
 # Third-party notices
 
-DSA Visualizer's own code is MIT licensed (see [LICENSE](LICENSE)). This file lists the third-party
+AlgoTrace's own code is MIT licensed (see [LICENSE](LICENSE)). This file lists the third-party
 material in this repository and in the built site (`dist/`), with the license texts their authors
 require to be kept with every copy.
 

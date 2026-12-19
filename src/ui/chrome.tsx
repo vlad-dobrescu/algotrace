@@ -134,7 +134,7 @@ export function TopBar({ go, wordmark = true, children, end }: { go: (r: Route) 
         }}
       >
         <Logo />
-        {wordmark && <span>DSA Visualizer</span>}
+        {wordmark && <span>AlgoTrace</span>}
       </a>
       {children}
       <div className="topbar-end">

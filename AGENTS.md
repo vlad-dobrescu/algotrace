@@ -1,4 +1,4 @@
-# DSA Visualizer: guide for contributors and coding agents
+# AlgoTrace: guide for contributors and coding agents
 
 Each LeetCode solution (Python) becomes an animated step-through: the exact
 code runs under a tracer, and every executed line, call and return becomes a step. The UI highlights
@@ -326,15 +326,15 @@ examples, for big inputs); segment trees and Fenwick trees draw as plain arrays;
 
 ## Gotchas
 
-- Pyodide is pinned (`314.0.7` = Python 3.14) and loaded at runtime from `public/pyodide` (not bundled).
+- Pyodide is pinned (`314.0.8` = Python 3.14) and loaded at runtime from `public/pyodide` (not bundled).
 - `co_positions` columns are UTF-8 byte offsets; the tracer converts them to characters.
 - `MotionConfig reducedMotion="never"` is deliberate: the animation is the point of the tool.
 - The keyboard handler runs in the capture phase so ⌘↵ runs code instead of CodeMirror inserting a line.
 - `__init__` frames called from traced code are skipped (constructing a node is not a step), as are
   comprehensions, generator expressions and lambdas.
 - localStorage: per problem or lesson (notes, hints opened, quiz answers, last visit) under
-  `lcviz.progress.v1`; solved ticks by LeetCode id under `lcviz.solved.v1` (a problem with a folder
-  counts as solved until it is unticked); theme, speed and pane sizes under `lcviz.*`.
+  `lcviz.progress.v1`; solved ticks by LeetCode id under `lcviz.solved.v1` (everyone starts at
+  0 solved); theme, speed and pane sizes under `lcviz.*`.
 - Smooth animation rules: every Motion transition uses `tween()` from `src/ui/motion.ts` (with only
   a duration, Motion picks a spring that overshoots), CSS color changes use `var(--step)` and
   `var(--ease)`, and nothing may change the layout per step (the narration's height is set per run

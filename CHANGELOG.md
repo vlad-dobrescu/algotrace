@@ -20,6 +20,7 @@ First public release.
 - A roadmap, a Playground for any Python, and an interview guide.
 - Python runs in the browser (Pyodide, Python 3.14), self-hosted behind a strict CSP.
 - Light and dark themes. Progress and notes are kept in the browser.
+- Installable as an app (web manifest), with share previews for links.
 
 ### Fixed
 
@@ -29,4 +30,4 @@ First public release.
 - The timeline no longer has a near-black track in the light theme.
 - New visitors start with no problems marked solved.
 
-[1.0.0]: https://github.com/vlad-dobrescu/dsa-visualizer/releases/tag/v1.0.0
+[1.0.0]: https://github.com/vlad-dobrescu/algotrace/releases/tag/v1.0.0

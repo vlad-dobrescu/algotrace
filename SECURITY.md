@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-Only the latest release and the live site (<https://dsa-visualizer-8pa.pages.dev>) get fixes.
+Only the latest release and the live site (<https://algotrace.pages.dev>) get fixes.
 
 ## How the app is built
 
-Code you run in DSA Visualizer never leaves your browser. Python runs in Pyodide inside a Web
+Code you run in AlgoTrace never leaves your browser. Python runs in Pyodide inside a Web
 Worker, with no server and no network access beyond the site's own files. A run that hangs is
 stopped after 15 seconds. The site sends a strict Content Security Policy (`security-headers.json`).
 Your notes and progress are stored only in your browser's `localStorage`.
@@ -14,7 +14,7 @@ Your notes and progress are stored only in your browser's `localStorage`.
 ## Reporting a vulnerability
 
 Please **don't open a public issue** for a security problem. Report it privately through
-[GitHub's private vulnerability reporting](https://github.com/vlad-dobrescu/dsa-visualizer/security/advisories/new),
+[GitHub's private vulnerability reporting](https://github.com/vlad-dobrescu/algotrace/security/advisories/new),
 with the steps to reproduce it and the browser you used.
 
 You'll get a reply within 7 days. Once a fix is released, the advisory is published with credit

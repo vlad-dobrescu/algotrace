@@ -1,19 +1,19 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="DSA Visualizer logo" width="120">
+<img src="docs/assets/logo.svg" alt="AlgoTrace logo" width="120">
 
-# DSA Visualizer
+# AlgoTrace
 
-**Watch your algorithm think, one line at a time.**
+**The DSA visualizer that runs your own code. Watch your algorithm think, one line at a time.**
 
 Run a Python solution in your browser and see every line move the data structures:<br />
 trees, linked lists, graphs, heaps, DP tables and the call stack, narrated as they change.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/vlad-dobrescu/dsa-visualizer/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/vlad-dobrescu/dsa-visualizer/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/vlad-dobrescu/algotrace/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/vlad-dobrescu/algotrace/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-f3b74f?style=flat-square)](LICENSE)
 [![150 problems](https://img.shields.io/badge/NeetCode%20150-150%20problems-6fa8ff?style=flat-square)](#whats-inside)
 
-<a href="https://dsa-visualizer-8pa.pages.dev"><img alt="Open the visualizer" src="https://img.shields.io/badge/Open%20the%20visualizer-f3b74f?style=for-the-badge" height="40"></a> <a href="#run-it-locally"><img alt="Run it locally" src="https://img.shields.io/badge/Run%20it%20locally-2b2f36?style=for-the-badge&logo=github&logoColor=white" height="40"></a>
+<a href="https://algotrace.pages.dev"><img alt="Open the visualizer" src="https://img.shields.io/badge/Open%20the%20visualizer-f3b74f?style=for-the-badge" height="40"></a> <a href="#run-it-locally"><img alt="Run it locally" src="https://img.shields.io/badge/Run%20it%20locally-2b2f36?style=for-the-badge&logo=github&logoColor=white" height="40"></a>
 
 <br />
 
@@ -39,7 +39,7 @@ and no account, and your code never leaves the page.
 
 ## Get started
 
-**[Open dsa-visualizer-8pa.pages.dev](https://dsa-visualizer-8pa.pages.dev)**. Pick a category on
+**[Open algotrace.pages.dev](https://algotrace.pages.dev)**. Pick a category on
 the roadmap, open a problem and press <kbd>Space</kbd>. The first load downloads Python, about
 4 MB, then it's cached.
 
@@ -48,8 +48,8 @@ the roadmap, open a problem and press <kbd>Space</kbd>. The first load downloads
 You need [Node.js](https://nodejs.org) 22.18 or newer.
 
 ```bash
-git clone https://github.com/vlad-dobrescu/dsa-visualizer.git
-cd dsa-visualizer
+git clone https://github.com/vlad-dobrescu/algotrace.git
+cd algotrace
 npm install
 npm run dev        # http://localhost:5199
 ```
@@ -61,25 +61,25 @@ serve. See [DEPLOY.md](DEPLOY.md) for hosting your own copy.
 
 ### Graphs: Dijkstra's shortest paths, edge by edge
 
-<a href="https://dsa-visualizer-8pa.pages.dev/#/problem/743"><img src="docs/assets/graph.jpg" alt="743. Network Delay Time at line 17, 'Edges out of n1'. The weighted directed graph is drawn on the left, with the min-heap, the visit set and the times list as panels on the right, and every local variable in the call stack below." width="800" /></a>
+<a href="https://algotrace.pages.dev/#/problem/743"><img src="docs/assets/graph.jpg" alt="743. Network Delay Time at line 17, 'Edges out of n1'. The weighted directed graph is drawn on the left, with the min-heap, the visit set and the times list as panels on the right, and every local variable in the call stack below." width="800" /></a>
 
 The heap, the visited set and the graph update together, so you can see why a node is skipped
-the second time it's popped. [Open 743. Network Delay Time](https://dsa-visualizer-8pa.pages.dev/#/problem/743)
+the second time it's popped. [Open 743. Network Delay Time](https://algotrace.pages.dev/#/problem/743)
 
 ### A roadmap with the lessons each category needs
 
-<a href="https://dsa-visualizer-8pa.pages.dev"><img src="docs/assets/roadmap.jpg" alt="The roadmap: 18 categories from Arrays & Hashing to Math & Geometry, linked by prerequisite edges, with each problem as a hexagon. The path to Advanced Graphs is highlighted." width="800" /></a>
+<a href="https://algotrace.pages.dev"><img src="docs/assets/roadmap.jpg" alt="The roadmap: 18 categories from Arrays & Hashing to Math & Geometry, linked by prerequisite edges, with each problem as a hexagon. The path to Advanced Graphs is highlighted." width="800" /></a>
 
 The NeetCode 150, laid out as a map you can zoom and drag. Each category opens with "Learn first"
 lessons. Tick problems as you solve them; your progress stays in your browser.
 
 ### Lessons that teach the technique, then run it
 
-<a href="https://dsa-visualizer-8pa.pages.dev/#/learn/dijkstra"><img src="docs/assets/lesson.jpg" alt="The Dijkstra lesson page: the problem with its edge list and returned distances, and a table of contents covering the idea, a hand trace, the code, a template, variants, cost, common mistakes and practice problems." width="800" /></a>
+<a href="https://algotrace.pages.dev/#/learn/dijkstra"><img src="docs/assets/lesson.jpg" alt="The Dijkstra lesson page: the problem with its edge list and returned distances, and a table of contents covering the idea, a hand trace, the code, a template, variants, cost, common mistakes and practice problems." width="800" /></a>
 
 39 lessons, from Big-O and recursion to union-find and topological sort. Each one has the idea, a hand trace, annotated
 code, a reusable template, common mistakes and the problems that use it, with the animation
-inline. [Read the Dijkstra lesson](https://dsa-visualizer-8pa.pages.dev/#/learn/dijkstra)
+inline. [Read the Dijkstra lesson](https://algotrace.pages.dev/#/learn/dijkstra)
 
 ## How it works
 
@@ -140,8 +140,8 @@ Report vulnerabilities through [SECURITY.md](SECURITY.md).
 ## Contributing
 
 Contributions are welcome, especially new problems beyond the NeetCode 150, new lessons, and
-views for structures that aren't drawn well yet. [Open an issue](https://github.com/vlad-dobrescu/dsa-visualizer/issues)
-to report a bug or suggest a feature, or [send a pull request](https://github.com/vlad-dobrescu/dsa-visualizer/pulls).
+views for structures that aren't drawn well yet. [Open an issue](https://github.com/vlad-dobrescu/algotrace/issues)
+to report a bug or suggest a feature, or [send a pull request](https://github.com/vlad-dobrescu/algotrace/pulls).
 Adding a problem is usually two files and no drawing code; [CONTRIBUTING.md](CONTRIBUTING.md)
 walks through it.
 
@@ -157,7 +157,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full license texts.
 
 ## Disclaimer
 
-DSA Visualizer is an independent project. It isn't affiliated with, endorsed by or sponsored by
+AlgoTrace is an independent project. It isn't affiliated with, endorsed by or sponsored by
 LeetCode or NeetCode. Problem titles and numbers refer to the public LeetCode problems for
 identification only; problem statements aren't reproduced, and each problem links to its page on
 LeetCode.

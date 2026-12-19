@@ -37,7 +37,7 @@ export function App() {
       : route.page === 'interview' ? 'Interview guide'
       : route.page === 'playground' ? 'Playground'
       : '';
-    document.title = name ? `${name} · DSA Visualizer` : 'DSA Visualizer: watch your algorithm run, line by line';
+    document.title = name ? `${name} · AlgoTrace` : 'AlgoTrace: watch your algorithm run, line by line';
   }, [route]);
 
   let page;

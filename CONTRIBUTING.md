@@ -1,11 +1,11 @@
-# Contributing to DSA Visualizer
+# Contributing to AlgoTrace
 
 Thanks for helping! Bug reports, new problems, new lessons, better views and documentation fixes
 are all welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Ways to help
 
-- **Report a bug.** [Open an issue](https://github.com/vlad-dobrescu/dsa-visualizer/issues/new/choose)
+- **Report a bug.** [Open an issue](https://github.com/vlad-dobrescu/algotrace/issues/new/choose)
   with the problem number, the input, what you expected and what you saw. A screenshot helps a lot
   for drawing problems.
 - **Add a problem** beyond the NeetCode 150, or a second solution approach.
@@ -21,8 +21,8 @@ agree on the approach.
 You need [Node.js](https://nodejs.org) 22.18 or newer (CI uses 24; `.nvmrc` pins it).
 
 ```bash
-git clone https://github.com/vlad-dobrescu/dsa-visualizer.git
-cd dsa-visualizer
+git clone https://github.com/vlad-dobrescu/algotrace.git
+cd algotrace
 npm install
 npm run dev          # http://localhost:5199
 ```

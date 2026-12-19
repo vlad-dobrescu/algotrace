@@ -10,7 +10,7 @@ space.
 ## Reporting
 
 If someone's behavior makes you uncomfortable, report it privately to the maintainer through
-[GitHub's private reporting](https://github.com/vlad-dobrescu/dsa-visualizer/security/advisories/new)
+[GitHub's private reporting](https://github.com/vlad-dobrescu/algotrace/security/advisories/new)
 (choose "Report a vulnerability" and say it's a conduct report), or by contacting
 [@vlad-dobrescu](https://github.com/vlad-dobrescu) on GitHub. Reports are kept confidential.
 

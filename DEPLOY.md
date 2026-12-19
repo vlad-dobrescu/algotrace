@@ -1,10 +1,10 @@
 # Deploying
 
-DSA Visualizer is a static site. `npm run build` writes everything to `dist/` (about 15 MB, most
+AlgoTrace is a static site. `npm run build` writes everything to `dist/` (about 15 MB, most
 of it Pyodide's WebAssembly runtime), and any static host can serve it. Nothing runs on a server:
 code runs in the visitor's browser, in a Web Worker.
 
-The official copy runs on Cloudflare Pages at <https://dsa-visualizer-8pa.pages.dev>, deployed by
+The official copy runs on Cloudflare Pages at <https://algotrace.pages.dev>, deployed by
 GitHub Actions on every push to `main` that passes CI.
 
 ## Response headers
@@ -31,21 +31,19 @@ To deploy a fork:
 1. Create a free Cloudflare account. Copy your **Account ID** from Workers & Pages → Overview.
 2. Create an API token: My Profile → API Tokens → Create Token → Custom token, with the single
    permission **Account → Cloudflare Pages → Edit**.
-3. Create the Pages project once (the name must match `--project-name` in `ci.yml`):
-
-   ```bash
-   npx wrangler pages project create dsa-visualizer --production-branch=main
-   ```
+3. Pick a project name: `algotrace` in `ci.yml` (both wrangler steps). The first deploy creates
+   the Pages project, which is served at `https://<name>.pages.dev` (Cloudflare adds a suffix if
+   that subdomain is taken).
 
 4. Store the account ID and the token in your fork. Run these yourself, so the token isn't pasted
    anywhere else:
 
    ```bash
-   gh secret set CLOUDFLARE_API_TOKEN -R <you>/dsa-visualizer
-   gh variable set CLOUDFLARE_ACCOUNT_ID -R <you>/dsa-visualizer --body "<account id>"
+   gh secret set CLOUDFLARE_API_TOKEN -R <you>/algotrace
+   gh variable set CLOUDFLARE_ACCOUNT_ID -R <you>/algotrace --body "<account id>"
    ```
 
-5. Push to `main`. The deploy job is skipped until the variable exists, so forks without it
+5. Push to `main`, or re-run the latest CI run. The deploy job is skipped until the variable exists, so forks without it
    still run CI.
 
 **Rollback:** revert the commit and push, or promote an older deployment in the Pages dashboard.

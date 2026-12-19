@@ -1,13 +1,13 @@
 {
-  "name": "dsa-visualizer",
+  "name": "algotrace",
   "private": true,
   "version": "1.0.0",
   "description": "Step through algorithm solutions line by line and watch the data structures animate. Python runs in your browser.",
   "license": "MIT",
   "author": "Vlad Dobrescu (https://github.com/vlad-dobrescu)",
-  "homepage": "https://dsa-visualizer-8pa.pages.dev",
+  "homepage": "https://algotrace.pages.dev",
   "bugs": {
-    "url": "https://github.com/vlad-dobrescu/dsa-visualizer/issues"
+    "url": "https://github.com/vlad-dobrescu/algotrace/issues"
   },
   "keywords": [
     "leetcode",
@@ -58,6 +58,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vlad-dobrescu/dsa-visualizer.git"
+    "url": "git+https://github.com/vlad-dobrescu/algotrace.git"
   }
 }
