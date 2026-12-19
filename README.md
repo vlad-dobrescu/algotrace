@@ -6,11 +6,10 @@
 
 **Watch your algorithm think, one line at a time.**
 
-Run a LeetCode solution in your browser and see every line move the data structures:<br />
+Run a Python solution in your browser and see every line move the data structures:<br />
 trees, linked lists, graphs, heaps, DP tables and the call stack, narrated as they change.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/vlad-dobrescu/dsa-visualizer/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/vlad-dobrescu/dsa-visualizer/actions/workflows/ci.yml)
-[![GitHub stars](https://img.shields.io/github/stars/vlad-dobrescu/dsa-visualizer?style=flat-square&logo=github)](https://github.com/vlad-dobrescu/dsa-visualizer/stargazers)
 [![MIT license](https://img.shields.io/badge/license-MIT-f3b74f?style=flat-square)](LICENSE)
 [![150 problems](https://img.shields.io/badge/NeetCode%20150-150%20problems-6fa8ff?style=flat-square)](#whats-inside)
 
@@ -27,7 +26,7 @@ trees, linked lists, graphs, heaps, DP tables and the call stack, narrated as th
 ## What it does
 
 Most algorithm visualizers animate a canned version of the algorithm. This one runs
-**the actual Python** you would submit on LeetCode, under a tracer, and turns every executed line,
+**the actual Python** you would write in an interview, under a tracer, and turns every executed line,
 call and return into a step you can play, pause, scrub and rewind.
 
 You don't describe what to draw. It reads how your code uses each variable: a `TreeNode` becomes
@@ -146,15 +145,6 @@ to report a bug or suggest a feature, or [send a pull request](https://github.co
 Adding a problem is usually two files and no drawing code; [CONTRIBUTING.md](CONTRIBUTING.md)
 walks through it.
 
-If it helped you prepare for an interview, a ⭐ helps other people find it.
-
-<a href="https://www.star-history.com/#vlad-dobrescu/dsa-visualizer&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=vlad-dobrescu/dsa-visualizer&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=vlad-dobrescu/dsa-visualizer&type=Date" />
-    <img alt="DSA Visualizer star history" src="https://api.star-history.com/svg?repos=vlad-dobrescu/dsa-visualizer&type=Date" width="600" />
-  </picture>
-</a>
 
 ## Credits
 

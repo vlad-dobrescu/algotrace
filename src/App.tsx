@@ -37,7 +37,7 @@ export function App() {
       : route.page === 'interview' ? 'Interview guide'
       : route.page === 'playground' ? 'Playground'
       : '';
-    document.title = name ? `${name} · DSA Visualizer` : 'DSA Visualizer: step through LeetCode solutions';
+    document.title = name ? `${name} · DSA Visualizer` : 'DSA Visualizer: watch your algorithm run, line by line';
   }, [route]);
 
   let page;

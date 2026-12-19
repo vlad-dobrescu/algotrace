@@ -2,7 +2,7 @@
   "name": "dsa-visualizer",
   "private": true,
   "version": "1.0.0",
-  "description": "Step through LeetCode solutions line by line and watch the data structures animate. Python runs in your browser.",
+  "description": "Step through algorithm solutions line by line and watch the data structures animate. Python runs in your browser.",
   "license": "MIT",
   "author": "Vlad Dobrescu (https://github.com/vlad-dobrescu)",
   "homepage": "https://dsa-visualizer-8pa.pages.dev",

@@ -1,5 +1,7 @@
 version: 2
 updates:
+  # Minor and patch updates, grouped into one monthly pull request. Major versions are upgraded
+  # by hand: they can change rendering or the tracer, so they need a look in the browser.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -7,7 +9,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: '*'
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
