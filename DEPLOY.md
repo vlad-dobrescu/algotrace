@@ -1,58 +1,62 @@
-# Deployment plan
+# Deploying
 
-## Choice: Cloudflare Pages, deployed by GitHub Actions
+DSA Visualizer is a static site. `npm run build` writes everything to `dist/` (about 15 MB, most
+of it Pyodide's WebAssembly runtime), and any static host can serve it. Nothing runs on a server:
+code runs in the visitor's browser, in a Web Worker.
 
-The app is a static site (`dist/`, about 15 MB, most of it Pyodide's WebAssembly runtime), so no
-server is needed. Cloudflare Pages fits best:
+The official copy runs on Cloudflare Pages at <https://dsa-visualizer-8pa.pages.dev>, deployed by
+GitHub Actions on every push to `main` that passes CI.
 
-| | Cloudflare Pages | Netlify | Vercel | GitHub Pages |
-| --- | --- | --- | --- | --- |
-| Cost | free | free tier is credit-metered | free for hobby use only | free only for public repos |
-| Bandwidth | unlimited | a few tens of GB a month, shared with deploys | 100 GB/month | 100 GB/month (soft) |
-| Custom headers (CSP) | `_headers` file | `_headers` file | `vercel.json` | not possible |
-| Private repo | yes | yes | yes | needs a paid plan |
+## Response headers
 
-Every new visitor downloads about 4 MB compressed (mostly Python), so metered bandwidth is the
-cost that matters. Cloudflare doesn't meter it.
+`security-headers.json` holds the response headers: a Content Security Policy that allows only the
+site's own origin (plus `wasm-unsafe-eval` for Pyodide), `frame-ancestors 'none'`, `nosniff`, a
+referrer policy, a permissions policy, and COOP. The build writes them to `dist/_headers`, along
+with year-long caching for the hashed files in `/assets/`. Cloudflare Pages and Netlify read
+that file. On another host, set the same headers in its own configuration. Pyodide is
+self-hosted, so the CSP needs no CDN.
 
-Deploys happen from GitHub Actions (`.github/workflows/ci.yml`), not from Cloudflare's own Git
-hook. A deploy only happens after the typecheck, the unit tests, the trace of every problem and
-the build all pass.
+`npm run preview` serves `dist/` on port 5198 with the same headers, so you can check a build
+locally before deploying it.
 
-## One-time setup (about 5 minutes, done by you)
+## Cloudflare Pages from GitHub Actions (what this repository uses)
 
-1. Create a free Cloudflare account at dash.cloudflare.com.
-2. Copy your **Account ID**: Workers & Pages → Overview → right sidebar.
-3. Create an API token: My Profile → API Tokens → Create Token → Custom token.
-   Permissions: **Account → Cloudflare Pages → Edit**. Nothing else.
-4. Store both in the GitHub repo. Run these yourself, so the token never passes through a chat:
+Cloudflare Pages doesn't meter bandwidth, which matters because every new visitor downloads about
+4 MB of Python. `.github/workflows/ci.yml` deploys only after the typecheck, the unit tests, the
+trace of every problem and the build all pass. Pushes to `main` go to production, and pull
+requests from branches of the same repository get a preview URL.
+
+To deploy a fork:
+
+1. Create a free Cloudflare account. Copy your **Account ID** from Workers & Pages → Overview.
+2. Create an API token: My Profile → API Tokens → Create Token → Custom token, with the single
+   permission **Account → Cloudflare Pages → Edit**.
+3. Create the Pages project once (the name must match `--project-name` in `ci.yml`):
 
    ```bash
-   gh secret set CLOUDFLARE_API_TOKEN -R vlad-dobrescu/dsa-visualizer
-   gh variable set CLOUDFLARE_ACCOUNT_ID -R vlad-dobrescu/dsa-visualizer --body "<account id>"
+   npx wrangler pages project create dsa-visualizer --production-branch=main
    ```
 
-5. Push anything to `main` (or re-run the latest CI run). The `dsa-visualizer` Pages project was created on the first deploy
-   (to recreate it: `npx wrangler pages project create dsa-visualizer --production-branch=main`), and every deploy publishes to it. **Live at https://dsa-visualizer-8pa.pages.dev** (`dsa-visualizer.pages.dev` was already taken by someone else, so Cloudflare added a suffix; a custom domain removes it).
+4. Store the account ID and the token in your fork. Run these yourself, so the token isn't pasted
+   anywhere else:
 
-## After that
+   ```bash
+   gh secret set CLOUDFLARE_API_TOKEN -R <you>/dsa-visualizer
+   gh variable set CLOUDFLARE_ACCOUNT_ID -R <you>/dsa-visualizer --body "<account id>"
+   ```
 
-- **Production:** every push to `main` that passes CI goes live.
-- **Previews:** every pull request gets its own URL, shown on the run's "preview" environment.
-- **Rollback:** revert the commit and push, or pick an older deployment in the Pages dashboard.
-- **Custom domain (optional, about $10 a year for the domain):** Pages → Custom domains. If the
-  domain's DNS is on Cloudflare, the certificate is automatic.
-- **Analytics (optional, free):** Cloudflare Web Analytics, toggled on in the Pages project. It
-  uses no cookies, so no consent banner is needed.
+5. Push to `main`. The deploy job is skipped until the variable exists, so forks without it
+   still run CI.
 
-## What production already has
+**Rollback:** revert the commit and push, or promote an older deployment in the Pages dashboard.
+**Custom domain:** Pages → Custom domains.
 
-- Security headers on every response (`security-headers.json`, which the build writes into
-  `dist/_headers`):
-  - a CSP that allows only the site's own origin (plus `wasm-unsafe-eval` for Pyodide);
-  - `frame-ancestors 'none'`, `nosniff`, a referrer policy, a permissions policy, and COOP.
-- Hashed assets cached for a year. Libraries sit in their own `vendor` chunk, so a content
-  change doesn't make visitors download React again.
-- User code runs only in the visitor's browser, inside a Web Worker. A run that hangs is killed
-  after 15 seconds and the worker restarts. Nothing is sent to any server.
-- An error boundary shows a message and a way back instead of a blank page.
+## Other hosts
+
+- **Netlify:** build command `npm run build`, publish directory `dist`. It reads `_headers` too.
+- **Vercel, nginx, S3 and others:** serve `dist/` and copy the headers from
+  `security-headers.json` into the host's configuration.
+- **GitHub Pages** can serve the files but can't set response headers, so the site runs without
+  its CSP.
+
+Routing uses the URL hash (`#/problem/1`), so no rewrite rules are needed.

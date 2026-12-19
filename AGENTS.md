@@ -109,8 +109,11 @@ which must be one of `CATEGORIES` in `catalog.ts` (`'Arrays & Hashing'`, `'Trees
    236 for a binary tree).
 2. **Folder** `problems/NNNN-slug/`: 4-digit LeetCode number + the slug from
    `leetcode.com/problems/<slug>/` (the slug in `catalog.ts` is the same).
-3. **`solution.py`**: the solution **verbatim**. Don't refactor, rename or "fix" it. If it has a bug
-   or a quirk, keep it, say so, and explain it in `explain` (see 105's `inorder[:mid + 1]`).
+3. **`solution.py`**: the solution **verbatim**, as it would be submitted on LeetCode. When it comes
+   from someone (a contributor, an issue), don't refactor, rename or "fix" it: if it has a bug or a
+   quirk, keep it, say so, and explain it in `explain`. Code from another project needs a license
+   that allows it, credited in `THIRD_PARTY_NOTICES.md`; the NeetCode solutions (MIT) already are.
+   For an example, see 105's `inorder[:mid + 1]`.
    Don't add TreeNode/ListNode/Node classes: the prelude provides them, plus what LeetCode
    pre-imports (`typing *`, `deque`, `defaultdict`, `Counter`, `heapq` functions, `bisect`,
    `math`, `functools.cache` / `lru_cache`, `inf`). Other helper classes LeetCode defines go in

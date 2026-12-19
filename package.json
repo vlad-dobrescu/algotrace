@@ -1,7 +1,24 @@
 {
-  "name": "leetcode-visualizer",
+  "name": "dsa-visualizer",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "Step through LeetCode solutions line by line and watch the data structures animate. Python runs in your browser.",
+  "license": "MIT",
+  "author": "Vlad Dobrescu (https://github.com/vlad-dobrescu)",
+  "homepage": "https://dsa-visualizer-8pa.pages.dev",
+  "bugs": {
+    "url": "https://github.com/vlad-dobrescu/dsa-visualizer/issues"
+  },
+  "keywords": [
+    "leetcode",
+    "algorithms",
+    "data-structures",
+    "visualizer",
+    "neetcode",
+    "python",
+    "pyodide",
+    "education"
+  ],
   "type": "module",
   "scripts": {
     "dev": "node scripts/copy-pyodide.mjs && vite",
