@@ -355,7 +355,11 @@ export function CodePanel({ code, editable, onChange, scene, errorLine, breakpoi
     const effects: StateEffect<unknown>[] = [setHighlight.of({ scene: editable ? null : scene, errorLine: editable ? null : errorLine, waitLines: editable ? [] : waitLines })];
     const line = scene?.current?.line ?? errorLine;
     if (!editable && line && line <= v.state.doc.lines) {
-      effects.push(EditorView.scrollIntoView(v.state.doc.line(line).from, { y: 'nearest', yMargin: 40 }));
+      // Aim at the first character after the indentation: read-only, the indentation is hidden
+      // (hangDecorations), so the line's start has no coordinates and scrolling to it does nothing.
+      const l = v.state.doc.line(line);
+      const at = l.from + (/^\s*/.exec(l.text)?.[0].length ?? 0);
+      effects.push(EditorView.scrollIntoView(Math.min(at, l.to), { y: 'nearest', yMargin: 40 }));
     }
     v.dispatch({ effects });
     // eslint-disable-next-line react-hooks/exhaustive-deps

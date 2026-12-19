@@ -179,7 +179,7 @@ interface BaseConfig {
   prelude?: string;
 }
 
-/** A LeetCode problem with its reference solution. */
+/** A LeetCode problem with its reference solution (most are adapted from NeetCode's, MIT). */
 export interface ProblemConfig extends BaseConfig {
   kind?: 'problem';
   explain: Explanation;

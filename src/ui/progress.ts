@@ -2,7 +2,6 @@
 // hints were opened, the complexity quiz answers and when it was last opened; and which LeetCode
 // problems are marked solved.
 import { useCallback, useSyncExternalStore } from 'react';
-import { problemForId } from '../problems.ts';
 
 export interface Progress {
   notes?: string;
@@ -63,8 +62,8 @@ export function useProgress(key: string): [Progress, (patch: Patch) => void] {
   return [all[key] ?? EMPTY, set];
 }
 
-/** Solved = your tick, or, until you untick it, having a solution in problems/ (236's also counts for 235). */
-export const isSolved = (marks: Record<number, boolean>, id: number) => marks[id] ?? !!problemForId(id);
+/** Solved = the visitor ticked it (on the roadmap or with "Mark solved"). Everyone starts at 0. */
+export const isSolved = (marks: Record<number, boolean>, id: number) => marks[id] ?? false;
 
 export function setSolved(id: number, value: boolean) {
   solved = { ...loadSolved(), [id]: value };

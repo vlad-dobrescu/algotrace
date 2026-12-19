@@ -105,7 +105,7 @@ function routeTo(name: string): Set<string> {
 
 interface Marks { progress: Record<string, Progress>; solved: Record<number, boolean> }
 
-/** Solved = ticked by you (problems with a solution in problems/ start ticked); a lesson counts as read once opened. */
+/** Solved = ticked by the visitor; a lesson counts as read once opened. */
 const itemDone = (it: Item, m: Marks) => (it.kind === 'lesson' ? !!m.progress[it.lesson.key]?.visited : isSolved(m.solved, it.id));
 
 function statsFor(items: Item[], m: Marks) {

@@ -28,6 +28,18 @@ export function App() {
     if (!samePage) window.scrollTo(0, 0);
   }, []);
 
+  // The tab title names the page, so history, bookmarks and shared links say what they point at.
+  useEffect(() => {
+    const p = route.page === 'problem' ? problemForId(route.id) : route.page === 'lesson' ? findProblem(route.key) : undefined;
+    const name =
+      p ? (p.id ? `${p.id}. ${p.title}` : p.title)
+      : route.page === 'lessons' ? 'Lessons'
+      : route.page === 'interview' ? 'Interview guide'
+      : route.page === 'playground' ? 'Playground'
+      : '';
+    document.title = name ? `${name} · DSA Visualizer` : 'DSA Visualizer: step through LeetCode solutions';
+  }, [route]);
+
   let page;
   if (route.page === 'interview') page = <InterviewGuide go={go} />;
   else if (route.page === 'playground') page = <PlaygroundPage go={go} />;
