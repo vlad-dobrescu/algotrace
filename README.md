@@ -17,9 +17,9 @@ trees, linked lists, graphs, heaps, DP tables and the call stack, narrated as th
 
 <br />
 
-<img src="docs/assets/hero.jpg" alt="Binary Tree Maximum Path Sum mid-run. Line 10 is highlighted in the code. On the canvas, dfs(15) is returning 15 to its parent 20, root -10 and node 20 are outlined in blue as waiting calls, and the call stack lists each dfs frame with its local variables." width="1000" />
+<a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" alt="Demo: Binary Tree Maximum Path Sum plays step by step, with the tree, call stack and code highlight moving together; then Network Delay Time updates its graph, min-heap and visited set; then Longest Common Subsequence fills its DP table; then the roadmap." width="1000" /></a>
 
-<sub>124. Binary Tree Maximum Path Sum, step 53 of 93. Amber is the call running now, blue the calls waiting on it, green the calls that returned.</sub>
+<sub>45 seconds: a tree, a graph with a heap, a DP table, and the roadmap. Amber is the call running now, blue the calls waiting on it, green the calls that returned. <a href="docs/assets/demo.mp4">Watch it as a video</a>.</sub>
 
 </div>
 
