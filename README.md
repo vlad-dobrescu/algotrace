@@ -35,7 +35,8 @@ It draws each one and narrates what the line about to run does. Edit the code or
 press **Run**, and the animation follows your version.
 
 Everything runs in your browser ([Pyodide](https://pyodide.org), Python 3.14). There is no server
-and no account, and your code never leaves the page.
+and no account, and your code never leaves the page. The official site counts page views with
+Cloudflare Web Analytics, which uses no cookies.
 
 ## Get started
 

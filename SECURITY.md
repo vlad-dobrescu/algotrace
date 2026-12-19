@@ -7,7 +7,8 @@ Only the latest release and the live site (<https://algotrace.pages.dev>) get fi
 ## How the app is built
 
 Code you run in AlgoTrace never leaves your browser. Python runs in Pyodide inside a Web
-Worker, with no server and no network access beyond the site's own files. A run that hangs is
+Worker, with no server. The only other request the official site makes is an anonymous page-view
+beacon to Cloudflare Web Analytics (no cookies, no personal data), which the CSP allows explicitly. A run that hangs is
 stopped after 15 seconds. The site sends a strict Content Security Policy (`security-headers.json`).
 Your notes and progress are stored only in your browser's `localStorage`.
 

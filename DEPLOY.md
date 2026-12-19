@@ -14,7 +14,11 @@ site's own origin (plus `wasm-unsafe-eval` for Pyodide), `frame-ancestors 'none'
 referrer policy, a permissions policy, and COOP. The build writes them to `dist/_headers`, along
 with year-long caching for the hashed files in `/assets/`. Cloudflare Pages and Netlify read
 that file. On another host, set the same headers in its own configuration. Pyodide is
-self-hosted, so the CSP needs no CDN.
+self-hosted, so the CSP needs no CDN. The only third-party origins it allows are Cloudflare Web
+Analytics (`static.cloudflareinsights.com` for the beacon script, `cloudflareinsights.com` for the
+page views). The official site turns it on in the Pages project (Metrics → Web Analytics), which
+adds the beacon at the edge; it uses no cookies, so no consent banner is needed. Drop both origins
+from the CSP if your copy doesn't use it.
 
 `npm run preview` serves `dist/` on port 5198 with the same headers, so you can check a build
 locally before deploying it.
