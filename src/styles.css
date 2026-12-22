@@ -552,6 +552,44 @@ kbd {
   align-items: center;
   gap: 8px;
 }
+.gh-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: border-color var(--step, 0.15s) var(--ease, ease), background var(--step, 0.15s) var(--ease, ease);
+}
+.gh-link:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.gh-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.gh-star {
+  color: var(--accent-text);
+  font-size: 13px;
+  line-height: 1;
+}
+@media (max-width: 1100px) {
+  .gh-text {
+    display: none;
+  }
+  .gh-link {
+    padding: 0 9px;
+  }
+}
 .crumbs {
   display: flex;
   align-items: center;
